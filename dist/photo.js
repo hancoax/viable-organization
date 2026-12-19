@@ -1,0 +1,117 @@
+(()=>{
+const btn=document.createElement('button');
+btn.className='btn dark';btn.textContent='사진 등록';btn.id='photoBtn';
+document.querySelector('.install-actions').prepend(btn);
+const norm=s=>s.toUpperCase().replace(/[^A-Z0-9가-힣]/g,'');
+function parse(blocks){
+ const names=[],codes=[];
+ for(const b of blocks||[])for(const p of b.paragraphs)for(const line of p.lines){
+  const words=line.words||[];
+  let group=[];
+  function flush(){
+   if(!group.length)return;
+   const box=group[0].bbox,last=group.at(-1).bbox;
+   const point={x:(box.x0+last.x1)/2,y:(box.y0+box.y1)/2,h:box.y1-box.y0};
+   const s=group.map(w=>w.text).join('').toUpperCase().replace(/성명|이름|회원번호|사업자|소비자|회원명/g,'');
+   const code=s.match(/(?:VK[-–]?|^)([0-9]{7})(?![0-9])/);
+   const name=s.match(/[가-힣]{2,5}/)?.[0];
+   if(code)codes.push({...point,code:'VK-'+code[1]});
+   if(name&&!/계보도|조직도|비아블|직급|탈퇴|등록일|가입일|매니아|디렉터|회원번호/.test(name))names.push({...point,name});
+   group=[];
+  }
+  for(const w of words){if(group.length&&w.bbox.x0-group.at(-1).bbox.x1>1.6*(w.bbox.y1-w.bbox.y0))flush();group.push(w)}
+  flush();
+ }
+ for(const c of codes){
+  const cost=n=>Math.abs(n.x-c.x)+Math.abs(n.y-c.y);
+  const match=names.filter(n=>!n.code&&cost(n)<Math.max(n.h,c.h)*6).sort((a,b)=>cost(a)-cost(b))[0];
+  if(match)match.code=c.code;else names.push(c);
+ }
+ names.sort((a,b)=>a.y-b.y);
+ const rows=[];
+ for(const n of names){
+  if(!rows.length||n.y-rows.at(-1)[0].y>1.7*n.h)rows.push([]);
+  rows.at(-1).push(n);
+ }
+ for(let i=1;i<rows.length;i++)for(const n of rows[i]){
+  n.up=rows[i-1].slice().sort((a,b)=>Math.abs(a.x-n.x)-Math.abs(b.x-n.x))[0];
+ }
+ return names;
+}
+btn.onclick=()=>{
+ showModal(head('사진으로 계보 등록','위에서 아래로 연결된 계보도를 정면에서 촬영해 주세요.')+
+ '<div class="notice">사진은 이 기기에서만 분석합니다. 첫 사용 시 인터넷 연결이 필요합니다. 한글 이름과 VK 번호가 또렷하게 보이도록 촬영하세요.</div>'+
+ '<div class="download-actions"><label class="btn dark">카메라 촬영<input type="file" hidden capture="environment" accept="image/*"></label><label class="btn">사진 선택<input type="file" hidden accept="image/*"></label></div>'+
+ '<p id="ocrMsg" role="status"></p><div id="ocrView" style="max-height:32vh;overflow:auto"></div><div id="ocrRows"></div>');
+ const msg=$('ocrMsg'),view=$('ocrView'),list=$('ocrRows'),inputs=$('modal').querySelectorAll('input[type=file]');
+ let worker;
+ const observer=new MutationObserver(()=>{if(!msg.isConnected||$('modalBack').hidden){worker?.terminate();observer.disconnect()}});
+ observer.observe($('modalBack'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ for(const input of inputs)input.onchange=async()=>{
+  const file=input.files[0];if(!file)return;
+  input.value='';
+  if(list.children.length&&!confirm('현재 검토 내용을 새 사진으로 바꿀까요?'))return;
+  inputs.forEach(el=>el.disabled=true);list.replaceChildren();view.replaceChildren();
+  msg.textContent='사진 준비 중…';
+  const url=URL.createObjectURL(file);
+  try{
+   const img=new Image();img.src=url;await img.decode();
+   const canvas=document.createElement('canvas'),scale=Math.min(2,3000/Math.max(img.width,img.height));
+   canvas.width=img.width*scale;canvas.height=img.height*scale;canvas.style.width='100%';
+   canvas.onclick=()=>canvas.style.width=canvas.style.width==='100%'?'240%':'100%';
+   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   view.append(canvas);
+   msg.textContent='한글 인식 준비 중…';
+   const base=new URL('./ocr/',location.href).href;
+   worker=await Tesseract.createWorker('kor+eng',1,{workerBlobURL:false,workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.wasm.js',langPath:base.slice(0,-1),gzip:false,logger:e=>{if(e.status==='recognizing text')msg.textContent='글자 인식 중 '+Math.round(e.progress*100)+'%'}});
+   if(!msg.isConnected||$('modalBack').hidden)return;
+   await worker.setParameters({tessedit_pageseg_mode:'11'});
+   const result=await worker.recognize(canvas,{}, {blocks:true,text:true});
+   const people=parse(result.data.blocks);
+   if(people.length>150){msg.textContent='인식 항목이 많습니다. 150명 이하로 나눠 촬영해 주세요.';return}
+   review(people);
+  }catch(e){msg.textContent='인식 실패 · 인터넷 연결과 사진 형식을 확인한 뒤 JPG 또는 PNG로 다시 시도하세요.';console.warn(e)}
+  finally{URL.revokeObjectURL(url);worker?.terminate();worker=null;inputs.forEach(el=>el.disabled=false)}
+ };
+ function review(people){
+  msg.textContent=people.length?people.length+'개 후보 · 사진을 누르면 확대됩니다. 위치로 추정한 상위 인원과 이름, 번호를 확인하세요.':'인식된 이름이 없습니다. 더 가까이 촬영하거나 직접 입력하세요.';
+  list.innerHTML='<div class="branch-export-field"><label>최상위 인원을 연결할 위치</label><select id="ocrRoot"><option value="">독립 계보로 추가</option>'+data.map(n=>'<option value="'+esc(n.id)+'">'+esc(n.name+' '+n.code)+'</option>').join('')+'</select></div><p>기존 번호는 등록에서 제외합니다. 같은 이름은 별도로 확인하세요.</p><div id="ocrCards"></div><button class="btn" id="ocrAdd">＋ 누락 인원</button><div class="modal-footer"><button class="btn" data-action="close">취소</button><button class="btn dark" id="ocrSave">확인 후 일괄 등록</button></div>';
+  const cards=$('ocrCards'),batch='photo-'+Date.now()+'-';
+  function refresh(){
+   const rows=[...cards.children];
+   rows.forEach((r,i)=>{
+    const sel=r.querySelector('select'),value=sel.value;
+    sel.innerHTML='<option value="">위에서 지정한 위치</option>'+rows.map((a,j)=>j===i?'':'<option value="'+j+'">'+(j+1)+'. '+esc(a.querySelector('.nm').value)+'</option>').join('');
+    sel.value=value;
+   });
+  }
+  function add(n){
+   const r=document.createElement('div'),dup=n.code&&data.some(a=>norm(a.code)===norm(n.code));
+   r.style='padding:12px 0;border-bottom:1px solid #dce4dc';
+   r.innerHTML='<label><input type="checkbox" '+(dup?'':'checked')+'> '+(cards.children.length+1)+'번 등록 '+(dup?' · 기존 번호':data.some(a=>a.name===n.name)?' · 같은 이름 있음':'')+'</label><div class="fieldgrid"><label>이름<input class="nm" maxlength="150" value="'+esc(n.name||'')+'"></label><label>회원번호<input class="cd" maxlength="40" value="'+esc(n.code||'')+'"></label><label>상위 인원<select></select></label></div>';
+   cards.append(r);r.querySelector('.nm').onchange=refresh;
+  }
+  people.forEach(add);refresh();
+  people.forEach((n,i)=>{if(n.up)cards.children[i].querySelector('select').value=String(people.indexOf(n.up))});
+  $('ocrAdd').onclick=()=>{add({});refresh()};
+  $('ocrSave').onclick=()=>{
+   const rows=[...cards.children],fresh=[],seen=new Set(data.map(n=>norm(n.code)).filter(Boolean));
+   const ids=rows.map((r,i)=>r.querySelector('input').checked?batch+i:data.find(n=>n.code&&norm(n.code)===norm(r.querySelector('.cd').value))?.id);
+   for(const [i,r] of rows.entries()){
+    if(!r.querySelector('input').checked)continue;
+    const name=r.querySelector('.nm').value.trim(),code=r.querySelector('.cd').value.trim(),v=r.querySelector('select').value;
+    if(!name||code&&seen.has(norm(code))||v!==''&&!ids[v]){alert((i+1)+'번의 이름, 중복 회원번호 또는 제외된 상위 인원을 확인하세요.');return}
+    if(code)seen.add(norm(code));
+    fresh.push({id:ids[i],name,code,parent:v===''?$('ocrRoot').value||null:ids[v],rank:'MANIA',category:'사업자',date:'',color:'normal',note:'사진 등록 · 직급 및 구분 확인 필요',review:true});
+   }
+   if(!fresh.length)return alert('등록할 인원을 선택하세요.');
+   const next=data.concat(fresh);
+   if(!validate(next))return alert('상위 연결이 순환하거나 전체 3,000명을 초과합니다.');
+   if(!confirm(fresh.length+'명을 추가할까요? 직급과 구분은 MANIA / 사업자로 임시 지정됩니다.'))return;
+   const prev=data;push();data=next;
+   if(!save()){data=prev;history.pop();return}
+   closeModal();focus=fresh[0].id;scopeAll=false;tab='tree';depth=5;zoom=1;render();notify(fresh.length+'명 등록 완료 · 직급과 구분을 확인하세요.');
+  };
+ }
+};
+})();

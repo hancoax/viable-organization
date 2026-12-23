@@ -1,6 +1,6 @@
 (()=>{
 const btn=document.createElement('button');
-btn.className='btn dark';btn.textContent='사진 등록';btn.id='photoBtn';
+btn.className='btn dark';btn.textContent='사진·PDF·굿노트';btn.id='photoBtn';
 document.querySelector('.install-actions').prepend(btn);
 const norm=s=>s.toUpperCase().replace(/[^A-Z0-9가-힣]/g,'');
 function parse(blocks){
@@ -39,27 +39,95 @@ function parse(blocks){
  return names;
 }
 btn.onclick=()=>{
- showModal(head('사진으로 계보 등록','위에서 아래로 연결된 계보도를 정면에서 촬영해 주세요.')+
- '<div class="notice">사진은 이 기기에서만 분석합니다. 첫 사용 시 인터넷 연결이 필요합니다. 한글 이름과 VK 번호가 또렷하게 보이도록 촬영하세요.</div>'+
- '<div class="download-actions"><label class="btn dark">카메라 촬영<input type="file" hidden capture="environment" accept="image/*"></label><label class="btn">사진 선택<input type="file" hidden accept="image/*"></label></div>'+
- '<p id="ocrMsg" role="status"></p><div id="ocrView" style="max-height:32vh;overflow:auto"></div><div id="ocrRows"></div>');
+ showModal(head('사진·문서로 계보 등록','위에서 아래로 연결된 계보도를 정면에서 촬영해 주세요.')+
+ '<div class="notice">파일은 기기에서만 분석합니다. 한 쪽씩 확인 후 등록하세요. 굿노트는 내장 PDF·사진만 읽으므로 필기나 순서가 누락될 수 있습니다. 전체 필기는 주석을 포함한 평면화 PDF로 내보내세요. 한글 이름과 VK 번호가 또렷하게 보이도록 촬영하세요.</div>'+
+ '<div class="download-actions"><label class="btn dark">카메라 촬영<input type="file" hidden capture="environment" accept="image/*"></label><label class="btn">PDF<input type="file" id="pdfFile" accept=".pdf,application/pdf" hidden></label><label class="btn">굿노트<input type="file" id="goodFile" accept=".goodnotes,.pdf,application/pdf,application/zip" hidden></label><label class="btn">사진 선택<input type="file" hidden accept="image/*"></label></div>'+
+ '<div id="docNav" class="download-actions"></div><p id="ocrMsg" role="status"></p><div id="ocrView" style="max-height:32vh;overflow:auto"></div><div id="ocrRows"></div>');
  const msg=$('ocrMsg'),view=$('ocrView'),list=$('ocrRows'),inputs=$('modal').querySelectorAll('input[type=file]');
  let worker;
- const observer=new MutationObserver(()=>{if(!msg.isConnected||$('modalBack').hidden){worker?.terminate();observer.disconnect()}});
+ const observer=new MutationObserver(()=>{if(!msg.isConnected||$('modalBack').hidden){worker?.terminate();book?.destroy();observer.disconnect()}});
  observer.observe($('modalBack'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
- for(const input of inputs)input.onchange=async()=>{
-  const file=input.files[0];if(!file)return;
-  input.value='';
-  if(list.children.length&&!confirm('현재 검토 내용을 새 사진으로 바꿀까요?'))return;
-  inputs.forEach(el=>el.disabled=true);list.replaceChildren();view.replaceChildren();
-  msg.textContent='사진 준비 중…';
-  const url=URL.createObjectURL(file);
+ const nav=$('docNav');
+ const advice='굿노트에서 공유 → 내보내기 → PDF를 선택하고 주석을 포함해 평면화한 다음 PDF 버튼으로 열어 주세요.';
+ let book,parts=[],current=-1,page=1;
+ async function loadFile(file,good){
+  if(file.size>80*1024*1024)throw Error('80 MB 이하로 나눠 주세요.');
+  if(!good)return [{file,label:file.name}];
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(bytes[0]===37)return [{file:new Blob([bytes],{type:'application/pdf'}),label:'PDF'}];
+  let sum=0,num=0;
+  const items=[];
   try{
-   const img=new Image();img.src=url;await img.decode();
-   const canvas=document.createElement('canvas'),scale=Math.min(2,3000/Math.max(img.width,img.height));
-   canvas.width=img.width*scale;canvas.height=img.height*scale;canvas.style.width='100%';
-   canvas.onclick=()=>canvas.style.width=canvas.style.width==='100%'?'240%':'100%';
-   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const files=fflate.unzipSync(bytes,{filter:f=>{
+    if(/__MACOSX|\.DS_Store|\/$/.test(f.name))return false;
+    if(!/\.(pdf|png|jpe?g|webp)$/i.test(f.name)&&!/attachments?\//i.test(f.name))return false;
+    if(++num>500||(sum+=f.originalSize)>96*1024*1024)throw Error('size');
+    return true;
+   }});
+   for(const [label,v] of Object.entries(files)){
+    const type=v[0]===37&&v[1]===80?'application/pdf':v[0]===137&&v[1]===80?'image/png':v[0]===255&&v[1]===216?'image/jpeg':v[0]===82&&v[8]===87?'image/webp':'';
+    if(type)items.push({label:label.split('/').pop(),file:new Blob([v],{type})});
+   }
+  }catch{throw Error(advice)}
+  if(!items.length)throw Error(advice);
+  return items.sort((a,b)=>Number(b.file.type==='application/pdf')-Number(a.file.type==='application/pdf')||a.label.localeCompare(b.label,undefined,{numeric:true}));
+ }
+ function busy(flag){for(const el of [...inputs,...nav.querySelectorAll('button,select,input')])el.disabled=flag}
+ function reset(){list.replaceChildren();view.replaceChildren();msg.textContent='문서 준비 중…'}
+ function ok(){return !list.children.length||confirm('검토 중인 내용을 바꿀까요? 등록하지 않은 내용은 사라집니다.')}
+ for(const input of inputs)input.onchange=async()=>{
+  const file=input.files[0];input.value='';if(!file||!ok())return;
+  reset();busy(true);nav.replaceChildren();
+  try{
+   book?.destroy();book=null;current=-1;
+   parts=await loadFile(file,input.id==='goodFile'||/\.goodnotes$/i.test(file.name));
+   await scan(0,1);
+  }catch(e){msg.textContent=e.message||advice}
+  finally{busy(false)}
+ };
+ async function scan(index,num){
+  busy(true);reset();
+  const file=parts[index].file,url=URL.createObjectURL(file);
+  const pdf=file.type==='application/pdf'||/\.pdf$/i.test(parts[index].label);
+  try{
+   if(index!==current){
+    book?.destroy();book=null;
+    if(pdf){
+     const lib=await import('./docs/pdf.min.mjs');
+     lib.GlobalWorkerOptions.workerSrc=new URL('./docs/pdf.worker.min.mjs',location.href).href;
+     const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useSystemFonts:true});
+     book=await Promise.race([task.promise,new Promise((_,reject)=>{task.onPassword=()=>{reject(Error('password'));task.destroy()}})]);
+    }
+    current=index;
+   }
+   page=num;
+   nav.replaceChildren();
+   if(parts.length>1){
+    const select=document.createElement('select');select.style='width:100%;font-size:16px;padding:10px';
+    parts.forEach((item,i)=>select.add(new Option((i+1)+' · '+item.label,i)));
+    select.value=index;nav.append(select);
+    select.onchange=()=>{if(ok())scan(Number(select.value),1);else select.value=index};
+   }
+   if(book&&book.numPages>1){
+    const pick=document.createElement('select');pick.className='btn';pick.id='pdfPage';
+    for(let i=1;i<=book.numPages;i++)pick.add(new Option(i+' / '+book.numPages+'쪽',i));
+    pick.value=num;nav.append(pick);
+    pick.onchange=()=>{if(ok())scan(index,Number(pick.value));else pick.value=page};
+   }
+   busy(true);
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+   canvas.style.width='100%';canvas.onclick=()=>canvas.style.width=canvas.style.width==='100%'?'240%':'100%';
+   if(pdf){
+    const sheet=await book.getPage(num),size=sheet.getViewport({scale:1});
+    const viewport=sheet.getViewport({scale:Math.min(4,2900/Math.max(size.width,size.height))});
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    await sheet.render({canvasContext:ctx,viewport}).promise;sheet.cleanup();
+   }else{
+    const img=new Image();img.src=url;await img.decode();
+    const scale=Math.min(2,3000/Math.max(img.width,img.height));
+    canvas.width=img.width*scale;canvas.height=img.height*scale;
+    ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   }
    view.append(canvas);
    msg.textContent='한글 인식 준비 중…';
    const base=new URL('./ocr/',location.href).href;
@@ -70,11 +138,11 @@ btn.onclick=()=>{
    const people=parse(result.data.blocks);
    if(people.length>150){msg.textContent='인식 항목이 많습니다. 150명 이하로 나눠 촬영해 주세요.';return}
    review(people);
-  }catch(e){msg.textContent='인식 실패 · 인터넷 연결과 사진 형식을 확인한 뒤 JPG 또는 PNG로 다시 시도하세요.';console.warn(e)}
-  finally{URL.revokeObjectURL(url);worker?.terminate();worker=null;inputs.forEach(el=>el.disabled=false)}
+  }catch(e){msg.textContent=pdf?'PDF를 읽을 수 없습니다. 암호가 없는 PDF를 사용하세요. '+advice:'인식 실패 · JPG 또는 PNG로 다시 시도하세요.';console.warn(e)}
+  finally{URL.revokeObjectURL(url);worker?.terminate();worker=null;busy(false)}
  };
  function review(people){
-  msg.textContent=people.length?people.length+'개 후보 · 사진을 누르면 확대됩니다. 위치로 추정한 상위 인원과 이름, 번호를 확인하세요.':'인식된 이름이 없습니다. 더 가까이 촬영하거나 직접 입력하세요.';
+  msg.textContent=people.length?people.length+'개 후보 · 미리보기를 누르면 확대됩니다. 위치로 추정한 상위 인원과 이름, 번호를 확인하세요.':'인식된 이름이 없습니다. 더 가까이 촬영하거나 직접 입력하세요.';
   list.innerHTML='<div class="branch-export-field"><label>최상위 인원을 연결할 위치</label><select id="ocrRoot"><option value="">독립 계보로 추가</option>'+data.map(n=>'<option value="'+esc(n.id)+'">'+esc(n.name+' '+n.code)+'</option>').join('')+'</select></div><p>기존 번호는 등록에서 제외합니다. 같은 이름은 별도로 확인하세요.</p><div id="ocrCards"></div><button class="btn" id="ocrAdd">＋ 누락 인원</button><div class="modal-footer"><button class="btn" data-action="close">취소</button><button class="btn dark" id="ocrSave">확인 후 일괄 등록</button></div>';
   const cards=$('ocrCards'),batch='photo-'+Date.now()+'-';
   function refresh(){
@@ -102,7 +170,7 @@ btn.onclick=()=>{
     const name=r.querySelector('.nm').value.trim(),code=r.querySelector('.cd').value.trim(),v=r.querySelector('select').value;
     if(!name||code&&seen.has(norm(code))||v!==''&&!ids[v]){alert((i+1)+'번의 이름, 중복 회원번호 또는 제외된 상위 인원을 확인하세요.');return}
     if(code)seen.add(norm(code));
-    fresh.push({id:ids[i],name,code,parent:v===''?$('ocrRoot').value||null:ids[v],rank:'MANIA',category:'사업자',date:'',color:'normal',note:'사진 등록 · 직급 및 구분 확인 필요',review:true});
+    fresh.push({id:ids[i],name,code,parent:v===''?$('ocrRoot').value||null:ids[v],rank:'MANIA',category:'사업자',date:'',color:'normal',note:'파일 등록 · 직급 및 구분 확인 필요',review:true});
    }
    if(!fresh.length)return alert('등록할 인원을 선택하세요.');
    const next=data.concat(fresh);

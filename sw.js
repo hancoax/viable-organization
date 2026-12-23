@@ -1,10 +1,10 @@
 'use strict';
 const CACHE_PREFIX = 'viable-org-app-';
-const CACHE = CACHE_PREFIX + 'v14';
+const CACHE = CACHE_PREFIX + 'v15';
 const scope = new URL(self.registration.scope);
 const url = p => new URL(p, scope).href;
 const shell = url('./');
-const files = ['./ocr/worker.min.js','./ocr/tesseract-core-lstm.wasm.js','./ocr/kor.traineddata','./ocr/eng.traineddata','./photo.js?v=13','./ocr/tesseract.min.js','./','./ipad.css?v=13','./install.js?v=13','./downloads.js?v=13','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const files = ['./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./ocr/worker.min.js','./ocr/tesseract-core-lstm.wasm.js','./ocr/kor.traineddata','./ocr/eng.traineddata','./photo.js?v=15','./ocr/tesseract.min.js','./','./ipad.css?v=15','./install.js?v=15','./downloads.js?v=15','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const allowed = new Set(files.map(url));
 
 self.addEventListener('install', event => {

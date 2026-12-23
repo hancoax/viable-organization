@@ -23,8 +23,8 @@
   }
   // The page has the authenticated session. Preload locally before registering,
   // so the worker does not have to repeat all requests during installation.
-  const cacheName = 'viable-org-app-v14';
-  const files = ['./ocr/worker.min.js','./ocr/tesseract-core-lstm.wasm.js','./ocr/kor.traineddata','./ocr/eng.traineddata','./photo.js?v=13','./ocr/tesseract.min.js','./','./ipad.css?v=13','./install.js?v=13','./downloads.js?v=13','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+  const cacheName = 'viable-org-app-v15';
+  const files = ['./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./ocr/worker.min.js','./ocr/tesseract-core-lstm.wasm.js','./ocr/kor.traineddata','./ocr/eng.traineddata','./photo.js?v=15','./ocr/tesseract.min.js','./','./ipad.css?v=15','./install.js?v=15','./downloads.js?v=15','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
   const base = new URL('./',location.href);
   async function preload() {
     const cache = await caches.open(cacheName);

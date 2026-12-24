@@ -23,8 +23,8 @@
   }
   // The page has the authenticated session. Preload locally before registering,
   // so the worker does not have to repeat all requests during installation.
-  const cacheName = 'viable-private-ipad-v21';
-  const files = ['./Viable-Personal.zip','./install-qr.png','./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./photo.js?v=21','./ocr/tesseract.min.js','./','./ipad.css?v=21','./install.js?v=21','./downloads.js?v=21','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+  const cacheName = 'viable-private-ipad-v22';
+  const files = ['./Viable-Personal.zip','./install-qr.png','./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./photo.js?v=22','./ocr/tesseract.min.js','./','./ipad.css?v=22','./install.js?v=22','./downloads.js?v=22','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
   const base = new URL('./',location.href);
   async function preload() {
     const cache = await caches.open(cacheName);

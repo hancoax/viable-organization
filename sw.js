@@ -1,10 +1,10 @@
 'use strict';
 const CACHE_PREFIX = 'viable-org-app-';
-const CACHE = CACHE_PREFIX + 'v18';
+const CACHE = CACHE_PREFIX + 'v19';
 const scope = new URL(self.registration.scope);
 const url = p => new URL(p, scope).href;
 const shell = url('./');
-const files = ['./install-qr.png','./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./ocr/worker.min.js','./ocr/tesseract-core-lstm.wasm.js','./ocr/kor.traineddata','./ocr/eng.traineddata','./photo.js?v=18','./ocr/tesseract.min.js','./','./ipad.css?v=18','./install.js?v=18','./downloads.js?v=18','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const files = ['./install-qr.png','./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./ocr/worker.min.js','./ocr/tesseract-core-lstm.wasm.js','./ocr/kor.traineddata','./ocr/eng.traineddata','./photo.js?v=19','./ocr/tesseract.min.js','./','./ipad.css?v=19','./install.js?v=19','./downloads.js?v=19','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const allowed = new Set(files.map(url));
 
 self.addEventListener('install', event => {

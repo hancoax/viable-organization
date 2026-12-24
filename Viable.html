@@ -212,7 +212,28 @@ body.onlyChart .graph-controls{margin:3px auto;box-shadow:none}
 .listbox,.original{touch-action:pan-x pan-y}
 }
 @media print{#pageDock{display:none!important}}
-</style><style>@media screen{body.onlyChart #treebox,body.wide-chart #treebox{touch-action:none;overscroll-behavior:none;min-width:0}body.onlyChart #content{overflow:hidden}body.onlyChart .graph-controls{flex-shrink:0}body.onlyChart #treebox{overflow:clip!important}#treebox .graph{touch-action:none}@media(max-width:420px){.graph-controls button{min-width:39px;padding:5px 7px}.graph-controls{gap:3px}}}</style><style>#firstRun{background:#eff6ff;border:1px solid #bfd6f4;color:#12396e;border-radius:18px;padding:20px;margin:12px 0 18px}#firstRun h2{font-size:22px;letter-spacing:-.7px;margin:0}#firstRun p{font-size:15px;line-height:1.65;margin:8px 0 14px}#firstRun div{display:flex;flex-wrap:wrap;gap:8px}#firstRun button{min-height:46px}#firstRun:not([hidden])~.welcome,#firstRun:not([hidden])~.summary{display:none}@media(max-width:560px){#firstRun{padding:14px}#firstRun button{flex:1;white-space:nowrap;padding:7px;font-size:14px}.install-actions .btn{flex:1 1 42%}}@media print{#firstRun{display:none!important}}</style></head>
+</style><style>@media screen{body.onlyChart #treebox,body.wide-chart #treebox{touch-action:none;overscroll-behavior:none;min-width:0}body.onlyChart #content{overflow:hidden}body.onlyChart .graph-controls{flex-shrink:0}body.onlyChart #treebox{overflow:clip!important}#treebox .graph{touch-action:none}@media(max-width:420px){.graph-controls button{min-width:39px;padding:5px 7px}.graph-controls{gap:3px}}}</style><style>#firstRun{background:#eff6ff;border:1px solid #bfd6f4;color:#12396e;border-radius:18px;padding:20px;margin:12px 0 18px}#firstRun h2{font-size:22px;letter-spacing:-.7px;margin:0}#firstRun p{font-size:15px;line-height:1.65;margin:8px 0 14px}#firstRun div{display:flex;flex-wrap:wrap;gap:8px}#firstRun button{min-height:46px}#firstRun:not([hidden])~.welcome,#firstRun:not([hidden])~.summary{display:none}@media(max-width:560px){#firstRun{padding:14px}#firstRun button{flex:1;white-space:nowrap;padding:7px;font-size:14px}.install-actions .btn{flex:1 1 42%}}@media print{#firstRun{display:none!important}}</style><style>#payForm{font-size:14px;line-height:1.55;color:#17365f;min-width:0}
+#payForm p{font-size:13px;color:#456386;margin:9px 0;line-height:1.55}
+#payForm .payWarn{color:#983a06;background:#fff2df;padding:9px}
+#payForm details{border-top:1px solid #cee0fa;margin:12px 0;padding:10px 0}
+#payForm summary{cursor:pointer;font-weight:bold;color:#1050a1}
+.payGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.payGrid label{font-size:13px;font-weight:650;min-width:0}
+.payGrid input,.payGrid select{display:block;width:100%;min-width:0;box-sizing:border-box;background:#fff;color:#143761;padding:8px;border:1px solid #aac7ec;border-radius:10px;height:44px;font-size:16px}
+.payHero{background:linear-gradient(115deg,#10377b,#106898);color:white;padding:12px 16px;border-radius:16px;margin:10px 0}
+.payRow{display:flex;justify-content:space-between;gap:5px;padding:3px 0;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.payHero .payRow:first-child{font-size:18px;border-bottom:1px solid #ffffff60;margin-bottom:6px}
+.payTable{overflow:auto;margin-top:12px;max-width:100%}
+.payTable table{border-collapse:collapse;white-space:nowrap;font-size:13px;width:100%}
+.payTable :is(td,th){padding:8px;text-align:right;border-bottom:1px solid #dae6f5}
+.payTable tr{background:white}.payTable thead tr{background:#173d75;color:white}
+.payTable tr.payActive{background:#d7eeff;color:#054293;font-weight:bold}
+.payTable tr>:first-child{position:sticky;left:0;background:inherit;text-align:left}
+#payBtn,.person-actions button[data-pay]{background:#d9ecff;color:#124797}
+.person-actions button[data-pay]{flex:0 0 43px}
+.graph-node .person-actions button{font-size:12px!important;padding:3px 1px!important;white-space:nowrap}
+.tabs{flex-wrap:wrap}
+</style></head>
 <body>
 <header class="top"><div class="brand"><div class="logo" aria-hidden="true">⌘</div><div><h1>비아블 계보도 관리</h1><span>독립 실행 · 계보 편집실</span></div></div><div class="top-actions"><span class="saved" id="saveStatus">기기 내 저장</span><button class="btn secondary" id="backupBtn">보관·복원</button><button class="btn primary" id="addBtn">＋ 인원 추가</button></div></header>
 <main class="app">
@@ -220,7 +241,7 @@ body.onlyChart .graph-controls{margin:3px auto;box-shadow:none}
 <section id="firstRun" hidden><h2>내 계보도 시작하기</h2><p>첫 회원을 등록하거나 내 JSON 백업을 가져오세요.<br>자료는 이 기기의 현재 브라우저에 저장됩니다.</p><div><button class="btn dark" id="newTree">＋ 새 계보 시작</button><button class="btn" id="myFile">내 백업 가져오기</button></div></section>
 <section class="welcome"><div><h2>우리 조직을 한눈에</h2><p>인원 카드를 터치해 정보를 수정하고, 하위 계보를 관리하세요.</p></div><div class="search"><input id="search" type="search" autocomplete="off" placeholder="이름 또는 회원번호 검색" aria-label="이름 또는 회원번호 검색"><div class="search-results" id="searchResults" hidden></div></div></section>
 <section class="summary" id="summary"></section>
-<div class="main"><aside class="sidebar" id="sidebar"></aside><section class="workspace"><div class="workspace-head"><div><h3 id="viewTitle">계보도</h3><p id="viewDetail"></p></div><div class="tabs" id="tabs"><button data-tab="tree" class="active">계보도</button><button data-tab="selected">선택 계보</button><button data-tab="list">인원 목록</button><button type="button" id="printBtn">출력</button><button data-tab="source">원본</button></div></div><div class="toolbar" id="toolbar"></div><div class="bread" id="bread"></div><div id="content"></div><div class="legend"><span><i class="key"></i>일반</span><span><i class="key withdrawn"></i>탈퇴자</span><span><i class="key gray"></i>원본 회색 표시</span><span id="reviewLegend"></span></div></section></div>
+<div class="main"><aside class="sidebar" id="sidebar"></aside><section class="workspace"><div class="workspace-head"><div><h3 id="viewTitle">계보도</h3><p id="viewDetail"></p></div><div class="tabs" id="tabs"><button data-tab="tree" class="active">계보도</button><button data-tab="selected">선택 계보</button><button data-tab="list">인원 목록</button><button id="payBtn" data-pay="">수당표</button><button type="button" id="printBtn">출력</button><button data-tab="source">원본</button></div></div><div class="toolbar" id="toolbar"></div><div class="bread" id="bread"></div><div id="content"></div><div class="legend"><span><i class="key"></i>일반</span><span><i class="key withdrawn"></i>탈퇴자</span><span><i class="key gray"></i>원본 회색 표시</span><span id="reviewLegend"></span></div></section></div>
 </main>
 <div class="modal-back" id="modalBack" hidden><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -340,7 +361,132 @@ function saveBranchFile(kind){
  const records=branchRecords(id),value=JSON.stringify({format:'viable-organization-v1',date:new Date().toISOString(),data:records},null,2);const file=new File([value],'비아블_분리계보_'+branchName(id)+'.json',{type:'application/json'});const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notify('분리 계보 파일을 저장할 수 있습니다.');
 }
 
-function card(n){const kids=children(n.id).length,total=descend(n.id).length;return '<article class="person '+rankClass(n)+'"><button class="person-main" data-edit="'+esc(n.id)+'" aria-label="'+esc(n.name)+' 정보 수정"><div class="name-row"><strong>'+esc(n.name||'이름 미입력')+'</strong><span class="rank">'+esc(n.rank||'미지정')+'</span></div><div class="person-code">'+esc(n.code||'회원번호 없음')+'</div><div class="person-meta">'+esc(n.category||'분류 없음')+' · '+esc(n.date||'날짜 미입력')+'</div></button><div class="person-actions"><button data-add="'+esc(n.id)+'">＋ 하위 추가</button><button data-selected-tree="'+esc(n.id)+'">하위 전체 '+total+'</button></div></article>'}
+// Booklet pp.73–82 and compensation summary. Table amounts use units of 10,000.
+const payRanks=['GUEST','MEMBER','MANIA','DIRECTOR','EMERALD','DIAMOND','GREEN DIAMOND','BLUE DIAMOND','RED DIAMOND','CROWN'];
+const payNames=['게스트','멤버','마니아','디렉터','에메랄드','다이아몬드','그린 다이아몬드','블루 다이아몬드','레드 다이아몬드','크라운'];
+const payRules=payRanks.map((rank,i)=>({
+ rank,name:payNames[i],pv:[0,1,70,210,1400,10000,30000,100000,300000,1000000][i],
+ pair:['','','','MA','','DR','EM','DM','GDM','BDM'][i],
+ sub:[0,0,0,1,1,3,3,7,7,7][i],rate:i<2?0:i<8?12:10,
+ cv:[0,0,0,210,350,1000,1900,3400,6500,13500][i],
+ keep:[0,0,0,15,30,75,140,230,400,600][i],
+ car:[0,0,0,0,0,80,100,150,200,400][i],
+ gift:[0,0,0,30,60,120,0,0,0,0][i],
+ rates:[[],[],[],[10],[10,5],[10,5,5],[10,5,5,2],[10,5,5,3],[10,5,5,3,2],[10,5,5,3,3]][i]
+}));
+const payFmt=n=>n.toLocaleString('ko-KR');
+const won=n=>payFmt(n)+'원';
+const payToday=new Date();
+let payPeriod=payToday.getFullYear()+'-'+String(payToday.getMonth()+1).padStart(2,'0')+'-'+(payToday.getDate()<16?1:2);
+try{
+ const saved=localStorage.getItem(STORAGE+'-period');
+ if(/^\d{4}-(0[1-9]|1[0-2])-[12]$/.test(saved))payPeriod=saved;
+}catch{}
+function payIndex(rank){
+ const s=String(rank).trim().toUpperCase().replace(/[ _-]/g,'');
+ return payRules.findIndex((r,i)=>[r.rank.replace(/ /g,''),r.name.replace(/ /g,''),['GT','MB','MA','DR','EM','DM','GDM','BDM','RDM','CW'][i],['게스트','멤버','매니아','디렉터','에메랄드','다이아','CDM','BD','RD','크라운'][i]].includes(s));
+}
+function payCalc(v){
+ const i=payIndex(v.rank),r=payRules[i]||payRules[0];
+ const num=k=>Number.isSafeInteger(v[k])&&v[k]>=0&&v[k]<=1e12?v[k]:0;
+ const left=num('left'),right=num('right'),low=Math.min(left,right),high=Math.max(left,right);
+ const pct=(n,p)=>Math.floor(n*p/100);
+ const eligible=i>0&&num('sub')>=r.sub*10000;
+ const match=r.rates.map((p,j)=>Math.min(j?Infinity:10000000,pct(num('m'+j),p)));
+ const parts=[i>0?pct(num('direct'),12):0,Math.min(50000000,pct(low,r.rate)),match.reduce((a,b)=>a+b,0),
+ i>=2?Math.max(0,([0,100000,300000,600000][v.fast]||0)-([0,100000,300000,600000][v.paid]||0))*(v.half===true ? 0.5 : 1):0,
+ r.cv&&low>=r.cv*10000?r.keep*10000:0];
+ const sum=parts.reduce((a,b)=>a+b,0);
+ return {low,high,left,right,eligible,r,i,parts,match,sum,total:eligible?sum:0};
+}
+function payBadge(n){
+ const v=n.payments?.[payPeriod];
+ if(!v||payIndex(v.rank)<0)return '';
+ const c=payCalc(v);
+ return '<div style="font-size:12px;color:#074897;font-weight:700;line-height:1.35">소 '+payFmt(c.low)+' · 대 '+payFmt(c.high)+'<br>'+payPeriod.slice(2,7)+' '+payPeriod.slice(-1)+'기 예상 '+won(c.total)+'</div>';
+}
+function payTable(){
+ const cell=x=>x?payFmt(x):'—';
+ return '<div class="payTable"><table><thead><tr>'+['직급','승급 PV','추천 1:1','구독 CV','후원','유지 소CV','품위/기','차량/월','품위 2기+차량','매칭 1~5대 (%)','승급 선물'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+
+ payRules.map((r,i)=>'<tr data-pr="'+i+'">'+[r.name,cell(r.pv),r.pair||'—',cell(r.sub),i===1?'확인':r.rate?r.rate+'%':'—',cell(r.cv),cell(r.keep),cell(r.car),cell(2*r.keep+r.car),r.rates.join(' / ')||'—',cell(r.gift)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+
+ '</tbody></table></div><p>단위는 만 PV · 만 CV · 만 원입니다. 멤버·마니아는 본인·소비자·직추천 기준, 디렉터·에메랄드는 최근 4기 소실적 PV, 다이아몬드 이상은 누적 소실적 PV 기준입니다. 추천계보 1:1 요건은 별도 확인하세요.</p>';
+}
+function payOpen(n){
+ const formId='payForm';
+ const input=(k,t)=>'<label>'+t+'<input name="'+k+'" type="number" inputmode="numeric" min="0" step="1" max="1000000000000" placeholder="0"></label>';
+ showModal(head('실적 · 직급별 수당',n?n.name+' · '+(n.code||'회원'):'모의 계산 · 회원 카드의 수당 버튼으로 개인별 저장')+
+ '<form id="payForm"><div class="payGrid"><label>정산월<input type="month" id="payMonth" pattern="[0-9]{4}-(0[1-9]|1[0-2])" required value="'+payPeriod.slice(0,7)+'"></label><label>기수<select id="payHalf"><option value="1">1기 · 1~15일</option><option value="2">2기 · 16일~말일</option></select></label></div>'+
+ '<div id="payResult" aria-live="polite"></div><div class="payGrid"><label>정산 직급 (이 기수만)<select name="rank" required><option value="">직급 선택</option>'+payRules.map(r=>'<option value="'+r.rank+'">'+r.name+'</option>').join('')+'</select></label>'+input('sub','본인·소비자 구독 CV')+input('left','좌측 후원 CV')+input('right','우측 후원 CV')+input('direct','직접 추천 매출 CV')+
+ '<label>패스트 완료 단계<select name="fast"><option value="0">없음</option><option value="1">플랜 1 · 10만</option><option value="2">1+2 · 30만</option><option value="3">1+2+3 · 60만</option></select></label></div>'+
+ '<label>이번 사이클에 이미 받은 단계 <select class="btn" name="paid"><option value="0">없음</option><option value="1">1까지</option><option value="2">2까지</option><option value="3">3까지</option></select></label><br><label><input type="checkbox" name="half"> 전월 사이클 미완료로 패스트 50% 적용</label>'+
+ '<p>좌우는 이월 포함 인정 CV를 입력하세요. 후원계보와 추천계보가 다르므로 회원 수로 매출을 추정하지 않습니다. 빈칸은 0입니다.</p>'+
+ '<details><summary>추천 매칭 · 대별 하위 후원수당 입력</summary><div class="payGrid">'+[1,2,3,4,5].map(j=>input('m'+(j-1),j+'대 합계 (원)')).join('')+'</div><div id="matchDetail"></div></details>'+
+ '<details><summary>승급 실적 · 좌우 PV 비교</summary><p>목표 직급의 인정 기간에 맞춰 입력하세요. 디렉터·에메랄드는 최근 4기, 그 이상은 누적 PV입니다.</p><div class="payGrid">'+input('lp','좌측 인정 PV')+input('rp','우측 인정 PV')+'</div><div id="pvInfo"></div></details>'+
+ '<details open id="comparePay"><summary>직급별 비교 · 좌우로 이동</summary>'+payTable()+'</details>'+
+ '<details><summary>산식과 지급 조건 · 자료 73~82쪽 및 요약표</summary>'+
+ '<p>추천은 멤버부터 직추천 CV × 12%. 후원은 소실적 CV × 직급률로 기수당 5천만 원, 월 1억 원 한도입니다. 멤버 후원율은 불명확해 제외합니다. 매칭은 추천계보의 대별 후원수당 × 표의 비율로 1대는 1천만 원 한도를 적용합니다.</p>'+
+ '<p>패스트는 좌측 MA 2명 직접 추천 후 두 명이 각각 2명을 추천하고, 우측에서도 같은 구조를 완성하는 순서입니다. 각 단계 추가액은 10만·20만·30만 원입니다. 완료 후 매월 재도전, 미완료 시 다음 달 50%, 다다음 달 초기화. 이미 받은 단계까지의 금액을 빼고 나머지에 50% 여부를 적용합니다.</p>'+
+ '<p>품위는 해당 직급의 소실적 CV 충족 시 1기분만 적용합니다. 구독은 요약표, 유지 CV는 78쪽, 다이아 2대 매칭은 요약표의 5%를 사용했습니다. 차량비는 월 조건부, 승급 선물은 제품가로 합계에서 제외합니다.</p>'+
+ '<p>각 항목 원 미만 버림 · 세전 추정치입니다. 예시 총액보다 산식을 우선합니다. 79쪽 마니아 예시는 추천 168,000 + 후원 84,000 + 패스트 100,000 = 352,000원입니다. 인쇄된 268,000원과 차이가 있어 실제 지급 조건은 회사에 확인하세요.</p></details>'+
+ '<div class="modal-footer"><button type="button" class="btn" data-action="close">닫기</button>'+(n?'<button type="submit" class="btn dark">기수 실적 저장</button>':'')+'</div></form>');
+ const form=$(formId),el=k=>form.elements.namedItem(k);
+ if(!n)form.prepend($('comparePay'));
+ $('payHalf').value=payPeriod.slice(-1);
+ const period=()=>$('payMonth').value+'-'+$('payHalf').value;
+ function read(){
+  const v={rank:el('rank').value,half:el('half').checked};
+  for(const k of ['lp','rp','left','right','sub','direct','fast','paid','m0','m1','m2','m3','m4'])v[k]=Number(el(k).value);
+  return v;
+ }
+ function update(){
+  const v=read(),c=payCalc(v),r=c.r;
+  const side=c.left===c.right?'좌우 동일':c.left<c.right?'좌 소실적 · 우 대실적':'우 소실적 · 좌 대실적';
+  const row=(a,b)=>'<div class="payRow"><span>'+a+'</span><b>'+b+'</b></div>';
+  el('paid').setCustomValidity(v.paid>v.fast?'이미 받은 단계는 완료 단계를 넘을 수 없습니다.':'');
+  const other=n?.payments?.[$('payMonth').value+($('payHalf').value==='1'?'-2':'-1')];
+  const monthSum=c.total+(other?payCalc(other).total:0);
+  const short=Math.max(0,r.sub*10000-v.sub);
+  $('payResult').innerHTML='<div class="payHero">'+row('기수 예상 현금',won(c.total))+row('소실적 CV',payFmt(c.low))+row('대실적 CV',payFmt(c.high))+
+  row(other?'월 예상 합계 · 1기 + 2기':'월 예상 합계 · 한 기만 입력',won(monthSum))+
+  '<small>'+side+' · 차이 '+payFmt(c.high-c.low)+' CV<br>지급 예정 '+($('payHalf').value==='1'?'당월 말일':'다음 달 15일')+'</small></div>'+
+  (c.eligible?'':'<p class="payWarn">'+(short?'구독 '+payFmt(short)+' CV 부족 · 아래는 충족 가정액':'지급 대상 직급을 선택하세요.')+'</p>')+
+  ['추천 '+(c.i>0?'12%':'대상 외'),'후원 '+(c.i===1?'율 확인 필요':r.rate+'%'),'추천 매칭','패스트 파워','품위 유지'].map((a,j)=>row(a,won(c.parts[j]))).join('')+
+  (r.cv?'<p>품위 기준 '+payFmt(r.cv*10000)+' CV · '+(c.low>=r.cv*10000?'충족':payFmt(r.cv*10000-c.low)+' CV 부족')+'</p>':'')+
+  (c.i===1?'<p class="payWarn">멤버 후원수당은 요율 확인 전까지 합계에서 제외합니다.</p>':'')+
+  (r.car?row('별도 · 차량비 월 조건부',won(r.car*10000)):'')+(r.gift?row('별도 · 승급 제품가',won(r.gift*10000)):'');
+  const next=payRules[c.i+1],small=Math.min(v.lp,v.rp);
+  $('pvInfo').innerHTML=row('소실적 PV',payFmt(small))+row('대실적 PV',payFmt(Math.max(v.lp,v.rp)))+
+    (next&&c.i>=2?row(next.name+'까지 부족 PV',payFmt(Math.max(0,next.pv*10000-small)))+(next.pair?'추천계보 '+next.pair+' 1:1 별도 확인':''):'직급별 승급 기준을 참고하세요.');
+  $('matchDetail').innerHTML=c.match.map((m,j)=>row((j+1)+'대 × '+r.rates[j]+'%',won(m))).join('')||'디렉터부터 적용됩니다.';
+  form.querySelectorAll('[data-pr]').forEach(tr=>tr.classList.toggle('payActive',Number(tr.dataset.pr)===c.i));
+ }
+ function loadPeriod(){
+  const v=n?.payments?.[period()]||{};
+  for(const field of form.querySelectorAll('[name]')){
+   const k=field.name;
+   if(k==='half')field.checked=v.half===true;
+   else if(k==='rank')field.value=payRanks[payIndex(v.rank??n?.rank??'MANIA')]||'';
+   else field.value=Number.isSafeInteger(v[k])?v[k]:['paid','fast'].includes(k)?0:'';
+  }
+  update();
+ }
+ $('payMonth').onchange=$('payHalf').onchange=loadPeriod;
+ form.oninput=update;form.onchange=update;
+ form.onsubmit=e=>{
+  e.preventDefault();if(!n||!/^\d{4}-(0[1-9]|1[0-2])-[12]$/.test(period()))return;
+  push();const prev=n.payments;
+  n.payments={...prev,[period()]:read()};
+  if(!save()){n.payments=prev;history.pop();return}
+  payPeriod=period();try{localStorage.setItem(STORAGE+'-period',payPeriod)}catch{}closeModal();render();notify('기수 실적과 예상 수당을 저장했습니다.');
+ };
+ loadPeriod();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-pay]');
+ if(b)payOpen(b.dataset.pay?byId(b.dataset.pay):null);
+});
+
+function card(n){const kids=children(n.id).length,total=descend(n.id).length;return '<article class="person '+rankClass(n)+'"><button class="person-main" data-edit="'+esc(n.id)+'" aria-label="'+esc(n.name)+' 정보 수정"><div class="name-row"><strong>'+esc(n.name||'이름 미입력')+'</strong><span class="rank">'+esc(n.rank||'미지정')+'</span></div><div class="person-code">'+esc(n.code||'회원번호 없음')+'</div>'+(payBadge(n)||'<div class="person-meta">'+esc(n.category||'분류 없음')+' · '+esc(n.date||'날짜 미입력')+'</div>')+'</button><div class="person-actions"><button data-pay="'+esc(n.id)+'">수당</button><button data-add="'+esc(n.id)+'">＋ 하위 추가</button><button data-selected-tree="'+esc(n.id)+'">하위 전체 '+total+'</button></div></article>'}
 // Position every visible card by its leaf span, independent of browser CSS zoom.
 function layoutGraph(roots){
  const nodes=[],edges=[],W=216,X=250,Y=244,H=167;let leaf=0,maxLevel=0;
@@ -433,7 +579,7 @@ function renderSource(){$('content').innerHTML='<div class="original" id="origin
 function showModal(html){$('modal').innerHTML=html;$('modalBack').hidden=false;document.body.style.overflow='hidden';$('modal').scrollTop=0}
 function closeModal(keep=false){if($('paperScope'))diagramMode='';if(!keep&&$('editForm'))clearDraft();$('modalBack').hidden=true;document.body.style.overflow=''}
 function head(title,subtitle=''){return '<div class="modal-head"><div><h2 id="modalTitle">'+esc(title)+'</h2><p>'+esc(subtitle)+'</p></div><button class="close" data-action="close" aria-label="닫기">×</button></div>'}
-function editor(id,parent){const old=byId(id),n=old||{name:'',code:'',rank:'MANIA',category:'사업자',date:'',parent:parent??null,color:'normal',note:'',review:false};const no=new Set(old?[old.id,...descend(old.id).map(x=>x.id)]:[]);const possible=data.filter(x=>!no.has(x.id));const ranks=['DIRECTOR','MANIA','MEMBER','GUEST','탈퇴자','기타'];if(n.rank&&!ranks.includes(n.rank))ranks.unshift(n.rank);const categories=['사업자','복제','기타'];if(n.category&&!categories.includes(n.category))categories.unshift(n.category);const opts=(arr,value)=>arr.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('');
+function editor(id,parent){const old=byId(id),n=old||{name:'',code:'',rank:'MANIA',category:'사업자',date:'',parent:parent??null,color:'normal',note:'',review:false};const no=new Set(old?[old.id,...descend(old.id).map(x=>x.id)]:[]);const possible=data.filter(x=>!no.has(x.id));const ranks=[...payRanks,'탈퇴자','기타'];if(n.rank&&!ranks.includes(n.rank))ranks.unshift(n.rank);const categories=['사업자','복제','기타'];if(n.category&&!categories.includes(n.category))categories.unshift(n.category);const opts=(arr,value)=>arr.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('');
  const fields='<form id="editForm" data-id="'+esc(id||'')+'"><div class="fieldgrid"><label>이름<input name="name" required maxlength="150" value="'+esc(n.name)+'" placeholder="이름 입력"></label><label>회원번호<input name="code" maxlength="40" value="'+esc(n.code)+'" placeholder="VK-"></label><label>직급<select name="rank">'+opts(ranks,n.rank)+'</select></label><label>구분<select name="category">'+opts(categories,n.category)+'</select></label><label>등록일<input name="date" type="date" value="'+esc(n.date)+'"></label><label>카드 색상<select name="color"><option value="normal" '+(n.color==='normal'?'selected':'')+'>일반 (흰색)</option><option value="withdrawn" '+(n.color==='withdrawn'?'selected':'')+'>분홍색</option><option value="gray" '+(n.color==='gray'?'selected':'')+'>회색</option></select></label><label class="wide">상위 인원 (계보 연결)<select name="parent"><option value="">최상위 / 연결 없음</option>'+possible.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===n.parent?'selected':'')+'>'+esc(x.name)+' · '+esc(x.code)+'</option>').join('')+'</select></label><label class="wide">메모<textarea name="note" rows="2" maxlength="1000" placeholder="필요한 정보 기록">'+esc(n.note)+'</textarea></label></div>'+(n.source?'<label class="review-check"><input type="checkbox" name="verified" '+(!n.review?'checked':'')+'> 원본과 인원 정보 및 연결 확인 완료</label>':'')+'</form>';
  showModal(head(old?'인원 정보 수정':'신규 인원 추가',old?'변경 후 저장해 주세요. 계보 연결도 수정할 수 있습니다.':'상위 인원을 선택하면 해당 계보에 연결됩니다.')+(n.review?'<div class="notice">원본 이미지를 보고 회원 정보와 상위 연결을 확인해 주세요. 연결은 이미지 배치를 기준으로 옮겼습니다.</div>':'')+'<div class="edit-layout" style="'+(!n.source?'grid-template-columns:1fr':'')+'">'+fields+(n.source?'<aside class="reference"><h4>원본 카드</h4><img src="'+n.source+'" alt="원본 회원 정보"><p>원본과 입력 정보가 다른 경우 왼쪽에서 수정하세요.</p><button class="btn" data-action="zoomCard" data-id="'+esc(n.id)+'">원본 확대</button></aside>':'')+'</div><div class="modal-footer">'+(old?'<button class="btn danger" data-delete="'+esc(id)+'">인원 삭제</button>':'<span></span>')+'<div class="right"><button class="btn" data-action="close">취소</button><button class="btn dark" form="editForm" type="submit">저장</button></div></div>');
 }

@@ -84,8 +84,8 @@
   }
   // The page has the authenticated session. Preload locally before registering,
   // so the worker does not have to repeat all requests during installation.
-  const cacheName = 'viable-org-app-v23';
-  const files = ['./Viable-Personal.zip','./install-qr.png','./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./ocr/worker.min.js','./ocr/tesseract-core-lstm.wasm.js','./ocr/kor.traineddata','./ocr/eng.traineddata','./photo.js?v=23','./ocr/tesseract.min.js','./','./ipad.css?v=23','./install.js?v=23','./downloads.js?v=23','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+  const cacheName = 'viable-org-app-v24';
+  const files = ['./Viable-Personal.zip','./install-qr.png','./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./ocr/worker.min.js','./ocr/tesseract-core-lstm.wasm.js','./ocr/kor.traineddata','./ocr/eng.traineddata','./photo.js?v=24','./ocr/tesseract.min.js','./','./ipad.css?v=24','./install.js?v=24','./downloads.js?v=24','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
   const base = new URL('./',location.href);
   async function preload() {
     const cache = await caches.open(cacheName);

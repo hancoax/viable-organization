@@ -84,7 +84,7 @@ body.onlyChart .graph-controls{margin:3px auto;box-shadow:none}
 <section id="installPanel" class="install-panel" aria-label="앱 설치 및 오프라인 이용">
   <div class="install-icon" aria-hidden="true"><img src="./icon-192.png" alt=""></div>
   <div class="install-copy"><strong id="installTitle">개인용 계보도 · 기기 저장</strong><span id="offlineStatus" role="status" aria-live="polite">오프라인 사용 준비 중…</span></div>
-  <div class="install-actions"><button type="button" class="btn dark" id="downloadProgramBtn">다운로드</button><button type="button" class="btn install-guide" id="installBtn">앱 설치</button></div>
+  <div class="install-actions"><button type="button" class="btn dark" id="downloadProgramBtn">다운로드</button><button type="button" class="btn install-guide" id="installBtn">앱 설치</button><button class="btn" id="shareQR">QR 공유</button></div>
 </section>
 <section class="welcome"><div><h2>우리 조직을 한눈에</h2><p>인원 카드를 터치해 정보를 수정하고, 하위 계보를 관리하세요.</p></div><div class="search"><input id="search" type="search" autocomplete="off" placeholder="이름 또는 회원번호 검색" aria-label="이름 또는 회원번호 검색"><div class="search-results" id="searchResults" hidden></div></div></section>
 <section class="summary" id="summary"></section>
@@ -254,7 +254,7 @@ function chooseLevels(id){
 function renderTree(){levelControls();
  const roots=scopeAll?rootNodes():[byId(focus)].filter(Boolean);chart=layoutGraph(roots);
  $('content').innerHTML='<div class="chart-header"><strong>'+chart.nodes.length+'명 표시 / '+(scopeAll?data.length:roots.length?1+descend(roots[0].id).length:0)+'명</strong><span>위로 밀어 크게 보기 · 두 손가락으로 확대</span></div><div class="treebox" id="treebox" tabindex="0" aria-label="계보도. 드래그하거나 방향키로 이동, 확대 축소 버튼 사용">'+(roots.length?'<div class="graph" id="tree" style="width:'+chart.width+'px;height:'+chart.height+'px"></div><div class="graph-controls"><button data-action="zoomout" aria-label="축소">−</button><span class="zoom-meter" id="zoomLabel"></span><button data-action="zoomin" aria-label="확대">＋</button><button data-action="home" aria-label="기준 회원으로 이동 및 실제 크기">100%</button></div>':'<div class="empty">아직 등록된 인원이 없습니다.<br>상단에서 첫 인원을 추가하세요.</div>')+'</div>';
- if(!roots.length){$('content').innerHTML='<div class="empty"><h3>내 계보도 시작하기</h3><p>이 기기에 저장할 JSON 백업을 선택하세요.</p><button class="btn dark" data-action="backup">보관·복원</button></div>';return;}
+ if(!roots.length){$('content').innerHTML='<div class="empty"><h3>내 계보도 시작하기</h3><p>처음 사용하면 인원을 추가하세요. 기존 사용자는 보관·복원에서 JSON 백업을 가져오세요.</p><button class="btn" data-action="add">＋ 인원 추가</button><p></p><button class="btn dark" data-action="backup">보관·복원</button></div>';return;}
  let lines='',cards='';
  for(const [p,c] of chart.edges){const y1=p.y+chart.H,mid=(y1+c.y)/2;lines+=line(p.x-1,y1,2,mid-y1+1)+line(Math.min(p.x,c.x),mid,Math.max(2,Math.abs(p.x-c.x)+1),2)+line(c.x-1,mid,2,c.y-mid+1);}
  for(const r of chart.nodes)cards+='<div class="graph-node '+(r.level===0?'is-root ':'')+(r.n.id===highlight?'highlight':'')+'" style="left:'+(r.x-chart.W/2)+'px;top:'+r.y+'px">'+card(r.n)+(children(r.n.id).length?'<button class="more-child" data-level-id="'+esc(r.n.id)+'">하위 단계 지정 ▾</button>':'')+'</div>';
@@ -396,6 +396,12 @@ $('printBtn').onclick=()=>{
  preview();
 };
 
+$('shareQR').onclick=()=>{
+ const url='https://hancoax.github.io/viable-organization/';
+ showModal(head('비아블 계보도 공유','설치 주소만 공유됩니다. 회원 자료는 포함되지 않습니다.')+
+ '<div style="text-align:center"><img alt="비아블 계보도 설치 QR 코드" style="width:min(100%,300px,42vh)" src="./install-qr.png"><p style="overflow-wrap:anywhere"><a href="'+url+'">'+url+'</a></p><div class="download-actions" style="justify-content:center"><a class="btn" download="Viable-QR.png" href="./install-qr.png">QR 저장</a><button class="btn dark" id="sendURL">주소 공유</button></div></div>');
+ $('sendURL').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'비아블 계보도',url});else{await navigator.clipboard.writeText(url);notify('주소를 복사했습니다.')}}catch(e){if(e.name!=='AbortError')prompt('주소를 복사하세요.',url)}};
+};
 const viewStack=[];
 let focusedView=false;
 const foot=document.createElement('nav');

@@ -233,6 +233,23 @@ body.onlyChart .graph-controls{margin:3px auto;box-shadow:none}
 .person-actions button[data-pay]{flex:0 0 43px}
 .graph-node .person-actions button{font-size:12px!important;padding:3px 1px!important;white-space:nowrap}
 .tabs{flex-wrap:wrap}
+</style><style>#editForm .wide{grid-column:1/-1}
+#editForm .fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#editForm .fieldgrid label,#editForm .fieldgrid input{min-width:0}
+#editForm .hideAccount{-webkit-text-security:disc}
+.profileTitle{color:#154880;font-weight:750;padding:12px 0 0;border-top:1px solid #d3e5f7}
+.profileTools{background:#e9f4ff;padding:14px;border-radius:14px;margin-bottom:14px;font-size:14px;line-height:1.55}
+.profileTools strong,.profileTools summary{color:#144b89;cursor:pointer}
+.profileTools textarea{width:100%;border-radius:8px;border:1px solid #9cb9db;padding:8px;font-size:16px}
+.profileTools p,.profileNote{color:#445d7b;font-size:13px;margin:6px 0}
+.profileTools button{margin-top:7px}
+#profileReview label{display:flex;gap:8px;padding:8px;background:white;border-radius:8px;margin-top:5px;overflow-wrap:anywhere}
+#profileReview input{width:20px;height:20px;flex:none}
+#profileProgress{color:#854209;font-weight:650;margin-top:6px}
+.graph-node .person-actions{display:grid;grid-template-columns:1fr 1fr}
+.graph-node .person-actions button{min-height:24px!important;height:24px;font-size:12px!important;padding:1px!important}
+.graph-node .person-actions button[data-info]{background:#cdeeed;color:#065754}
+@media(max-width:550px){#editForm .fieldgrid{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <header class="top"><div class="brand"><div class="logo" aria-hidden="true">⌘</div><div><h1>비아블 계보도 관리</h1><span>독립 실행 · 계보 편집실</span></div></div><div class="top-actions"><span class="saved" id="saveStatus">기기 내 저장</span><button class="btn secondary" id="backupBtn">보관·복원</button><button class="btn primary" id="addBtn">＋ 인원 추가</button></div></header>
@@ -241,7 +258,7 @@ body.onlyChart .graph-controls{margin:3px auto;box-shadow:none}
 <section id="firstRun" hidden><h2>내 계보도 시작하기</h2><p>첫 회원을 등록하거나 내 JSON 백업을 가져오세요.<br>자료는 이 기기의 현재 브라우저에 저장됩니다.</p><div><button class="btn dark" id="newTree">＋ 새 계보 시작</button><button class="btn" id="myFile">내 백업 가져오기</button></div></section>
 <section class="welcome"><div><h2>우리 조직을 한눈에</h2><p>인원 카드를 터치해 정보를 수정하고, 하위 계보를 관리하세요.</p></div><div class="search"><input id="search" type="search" autocomplete="off" placeholder="이름 또는 회원번호 검색" aria-label="이름 또는 회원번호 검색"><div class="search-results" id="searchResults" hidden></div></div></section>
 <section class="summary" id="summary"></section>
-<div class="main"><aside class="sidebar" id="sidebar"></aside><section class="workspace"><div class="workspace-head"><div><h3 id="viewTitle">계보도</h3><p id="viewDetail"></p></div><div class="tabs" id="tabs"><button data-tab="tree" class="active">계보도</button><button data-tab="selected">선택 계보</button><button data-tab="list">인원 목록</button><button id="payBtn" data-pay="">수당표</button><button type="button" id="printBtn">출력</button><button data-tab="source">원본</button></div></div><div class="toolbar" id="toolbar"></div><div class="bread" id="bread"></div><div id="content"></div><div class="legend"><span><i class="key"></i>일반</span><span><i class="key withdrawn"></i>탈퇴자</span><span><i class="key gray"></i>원본 회색 표시</span><span id="reviewLegend"></span></div></section></div>
+<div class="main"><aside class="sidebar" id="sidebar"></aside><section class="workspace"><div class="workspace-head"><div><h3 id="viewTitle">계보도</h3><p id="viewDetail"></p></div><div class="tabs" id="tabs"><button data-tab="tree" class="active">계보도</button><button data-tab="selected">선택 계보</button><button data-tab="list">인원 목록</button><button id="payBtn" data-pay="">수당표</button><button id="openProfiles">회원정보</button><button type="button" id="printBtn">출력</button><button data-tab="source">원본</button></div></div><div class="toolbar" id="toolbar"></div><div class="bread" id="bread"></div><div id="content"></div><div class="legend"><span><i class="key"></i>일반</span><span><i class="key withdrawn"></i>탈퇴자</span><span><i class="key gray"></i>원본 회색 표시</span><span id="reviewLegend"></span></div></section></div>
 </main>
 <div class="modal-back" id="modalBack" hidden><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -329,7 +346,7 @@ function render(){$('firstRun').hidden=data.length>0;const n=byId(focus);if(!n&&
 function branchRecords(id){
  const root=byId(id);if(!root)throw Error('기준 인원을 지정해 주세요.');
  const list=[root,...descend(id)];
- return list.map(n=>({...clone(n),parent:n.id===id?null:n.parent}));
+ return list.map(n=>{const item=clone(n);delete item.profile;item.parent=n.id===id?null:n.parent;return item});
 }
 function branchName(id){
  const n=byId(id);
@@ -349,7 +366,7 @@ function branchDialog(id){
  const extra='';
  showModal(head('분리 계보 저장','원본은 그대로 두고 별도의 계보 파일을 만듭니다.')+
  '<div class="branch-export-field"><label for="branchRoot">새 계보의 최상위 인원</label><select id="branchRoot">'+options+'</select><p id="branchInfo" role="status"></p></div>'+
- '<div class="notice">선택 인원과 그 아래의 모든 회원이 포함됩니다. 새 계보에서는 선택 인원이 최상위가 되며 하위 연결은 그대로 유지됩니다. 다른 조직이나 전체 원본 이미지는 포함하지 않습니다.</div>'+
+ '<div class="notice">선택 인원과 그 아래의 모든 회원이 포함됩니다. 새 계보에서는 선택 인원이 최상위가 되며 하위 연결은 그대로 유지됩니다. 추가한 연락처·계좌 등 회원정보 입력란은 제외합니다. 이름·회원번호·메모·수당 등은 포함됩니다.</div>'+
  '<div class="backup-actions"><button class="btn dark" data-branch-file="data">분리 JSON 저장</button>'+extra+'</div>'+
  '<div class="modal-footer"><button class="btn" data-action="close">닫기</button></div>');
  const update=()=>{const newRoot=$('branchRoot').value,n=byId(newRoot),records=branchRecords(newRoot);$('branchInfo').textContent=n.name+' 기준 · 포함 '+records.length+'명 (하위 '+(records.length-1)+'명)'};
@@ -486,7 +503,7 @@ document.addEventListener('click',e=>{
  if(b)payOpen(b.dataset.pay?byId(b.dataset.pay):null);
 });
 
-function card(n){const kids=children(n.id).length,total=descend(n.id).length;return '<article class="person '+rankClass(n)+'"><button class="person-main" data-edit="'+esc(n.id)+'" aria-label="'+esc(n.name)+' 정보 수정"><div class="name-row"><strong>'+esc(n.name||'이름 미입력')+'</strong><span class="rank">'+esc(n.rank||'미지정')+'</span></div><div class="person-code">'+esc(n.code||'회원번호 없음')+'</div>'+(payBadge(n)||'<div class="person-meta">'+esc(n.category||'분류 없음')+' · '+esc(n.date||'날짜 미입력')+'</div>')+'</button><div class="person-actions"><button data-pay="'+esc(n.id)+'">수당</button><button data-add="'+esc(n.id)+'">＋ 하위 추가</button><button data-selected-tree="'+esc(n.id)+'">하위 전체 '+total+'</button></div></article>'}
+function card(n){const kids=children(n.id).length,total=descend(n.id).length;return '<article class="person '+rankClass(n)+'"><button class="person-main" data-edit="'+esc(n.id)+'" aria-label="'+esc(n.name)+' 정보 수정"><div class="name-row"><strong>'+esc(n.name||'이름 미입력')+'</strong><span class="rank">'+esc(n.rank||'미지정')+'</span></div><div class="person-code">'+esc(n.code||'회원번호 없음')+'</div>'+(payBadge(n)||'<div class="person-meta">'+esc(n.category||'분류 없음')+' · '+esc(n.date||'날짜 미입력')+'</div>')+'</button><div class="person-actions"><button data-pay="'+esc(n.id)+'">수당</button><button data-info="'+esc(n.id)+'">회원정보</button><button data-add="'+esc(n.id)+'">＋ 하위 추가</button><button data-selected-tree="'+esc(n.id)+'">하위 전체 '+total+'</button></div></article>'}
 // Position every visible card by its leaf span, independent of browser CSS zoom.
 function layoutGraph(roots){
  const nodes=[],edges=[],W=216,X=250,Y=244,H=167;let leaf=0,maxLevel=0;
@@ -579,11 +596,151 @@ function renderSource(){$('content').innerHTML='<div class="original" id="origin
 function showModal(html){$('modal').innerHTML=html;$('modalBack').hidden=false;document.body.style.overflow='hidden';$('modal').scrollTop=0}
 function closeModal(keep=false){if($('paperScope'))diagramMode='';if(!keep&&$('editForm'))clearDraft();$('modalBack').hidden=true;document.body.style.overflow=''}
 function head(title,subtitle=''){return '<div class="modal-head"><div><h2 id="modalTitle">'+esc(title)+'</h2><p>'+esc(subtitle)+'</p></div><button class="close" data-action="close" aria-label="닫기">×</button></div>'}
-function editor(id,parent){const old=byId(id),n=old||{name:'',code:'',rank:'MANIA',category:'사업자',date:'',parent:parent??null,color:'normal',note:'',review:false};const no=new Set(old?[old.id,...descend(old.id).map(x=>x.id)]:[]);const possible=data.filter(x=>!no.has(x.id));const ranks=[...payRanks,'탈퇴자','기타'];if(n.rank&&!ranks.includes(n.rank))ranks.unshift(n.rank);const categories=['사업자','복제','기타'];if(n.category&&!categories.includes(n.category))categories.unshift(n.category);const opts=(arr,value)=>arr.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('');
- const fields='<form id="editForm" data-id="'+esc(id||'')+'"><div class="fieldgrid"><label>이름<input name="name" required maxlength="150" value="'+esc(n.name)+'" placeholder="이름 입력"></label><label>회원번호<input name="code" maxlength="40" value="'+esc(n.code)+'" placeholder="VK-"></label><label>직급<select name="rank">'+opts(ranks,n.rank)+'</select></label><label>구분<select name="category">'+opts(categories,n.category)+'</select></label><label>등록일<input name="date" type="date" value="'+esc(n.date)+'"></label><label>카드 색상<select name="color"><option value="normal" '+(n.color==='normal'?'selected':'')+'>일반 (흰색)</option><option value="withdrawn" '+(n.color==='withdrawn'?'selected':'')+'>분홍색</option><option value="gray" '+(n.color==='gray'?'selected':'')+'>회색</option></select></label><label class="wide">상위 인원 (계보 연결)<select name="parent"><option value="">최상위 / 연결 없음</option>'+possible.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===n.parent?'selected':'')+'>'+esc(x.name)+' · '+esc(x.code)+'</option>').join('')+'</select></label><label class="wide">메모<textarea name="note" rows="2" maxlength="1000" placeholder="필요한 정보 기록">'+esc(n.note)+'</textarea></label></div>'+(n.source?'<label class="review-check"><input type="checkbox" name="verified" '+(!n.review?'checked':'')+'> 원본과 인원 정보 및 연결 확인 완료</label>':'')+'</form>';
- showModal(head(old?'인원 정보 수정':'신규 인원 추가',old?'변경 후 저장해 주세요. 계보 연결도 수정할 수 있습니다.':'상위 인원을 선택하면 해당 계보에 연결됩니다.')+(n.review?'<div class="notice">원본 이미지를 보고 회원 정보와 상위 연결을 확인해 주세요. 연결은 이미지 배치를 기준으로 옮겼습니다.</div>':'')+'<div class="edit-layout" style="'+(!n.source?'grid-template-columns:1fr':'')+'">'+fields+(n.source?'<aside class="reference"><h4>원본 카드</h4><img src="'+n.source+'" alt="원본 회원 정보"><p>원본과 입력 정보가 다른 경우 왼쪽에서 수정하세요.</p><button class="btn" data-action="zoomCard" data-id="'+esc(n.id)+'">원본 확대</button></aside>':'')+'</div><div class="modal-footer">'+(old?'<button class="btn danger" data-delete="'+esc(id)+'">인원 삭제</button>':'<span></span>')+'<div class="right"><button class="btn" data-action="close">취소</button><button class="btn dark" form="editForm" type="submit">저장</button></div></div>');
+const profileLabels={name:'이름',code:'회원번호',mobile:'휴대폰번호',tel:'전화번호',email:'이메일',birth:'생년월일 6자리',zip:'우편번호',address:'주소',extra:'상세주소',bank:'은행명',account:'계좌번호',holder:'예금주'};
+const profileKeys=Object.keys(profileLabels).slice(2);
+function profileFields(n){
+ const field=k=>{
+  const value=esc(n.profile?.[k]??'');
+  const props={mobile:'type="tel"',tel:'type="tel"',email:'type="email"',birth:'inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="YYMMDD"',zip:'inputmode="numeric" maxlength="5" pattern="[0-9]{5}"',account:'type="text" inputmode="numeric" pattern="[0-9 ]+(-[0-9 ]+)*" maxlength="30" class="hideAccount"'}[k]||'';
+  return '<label class="'+(['email','address','extra','account'].includes(k)?'wide':'')+'">'+profileLabels[k]+'<input name="'+k+'" '+props+' autocomplete="off" '+(props.includes('maxlength')?'':'maxlength="200"')+' value="'+value+'"></label>';
+ };
+ return '<div class="wide profileTitle">연락처 · 배송지</div>'+profileKeys.slice(0,7).map(field).join('')+
+ '<div class="wide profileTitle">정산 계좌 · 선택 입력</div>'+['bank','holder','account'].map(field).join('')+
+ '<div class="wide"><button type="button" class="btn" id="seeAccount">계좌번호 보기</button><p class="profileNote">개인정보는 기기와 전체 JSON 백업에 암호화 없이 저장됩니다. 본인 동의를 받은 정보만 입력하세요. 비밀번호와 주민번호 뒷자리는 입력하지 마세요.</p></div>';
 }
-function backup(){showModal(head('보관·복원','수정본을 파일로 보관해 주세요.')+'<div class="notice">자동 저장은 현재 기기와 브라우저에만 적용됩니다. 다른 기기에서 사용하거나 브라우저를 초기화하기 전에는 반드시 JSON 파일을 내려받으세요.</div><div class="backup-actions"><button class="btn dark" data-action="export">JSON 백업 다운로드</button><button class="btn" data-action="share">백업 파일 공유</button><button class="btn" data-action="import">JSON 백업 가져오기</button><button class="btn" data-action="print">현재 화면 인쇄 / PDF</button><button class="btn danger" data-action="reset">자료 초기화</button></div><input id="importFile" type="file" accept=".json,application/json" hidden>')}
+function profileTools(){
+ return '<section class="profileTools"><strong>회원정보 자동 입력</strong>'+
+ (window.Tesseract?'<div><button type="button" class="btn dark" id="profileCam">사진 촬영</button> <button type="button" class="btn" id="profileAlbum">사진 선택</button><input hidden type="file" accept="image/*" capture="environment" id="pcam"><input hidden type="file" accept="image/*" id="palbum"></div><p>항목명과 값이 함께 보이게 찍으세요. 사진은 이 기기에서만 읽고 저장하지 않습니다.</p>':'<p>사진 인식은 웹앱에서 지원합니다. 여기서는 사진에서 복사한 글을 붙여 넣을 수 있습니다.</p>')+
+ '<details><summary>글자 붙여넣기</summary><textarea id="profileText" rows="3" autocomplete="off" placeholder="이름, 연락처 등 항목명과 값을 줄별로 붙여 넣으세요."></textarea><button type="button" id="parseProfile" class="btn">항목 인식</button></details><div id="profileProgress" role="status"></div><div id="profileReview"></div></section>';
+}
+function readProfile(text){
+ const out={},groups={};
+ text=text.replace(/(^|\n)([a-zA-Z0-9._+-]+)\s*@? *\n *이 *메 *일 *([a-zA-Z0-9.-]+\.[A-Za-z]{2,})/g,'$1이메일 $2@$3');
+ let key='';
+ const labels={이름:'name',성명:'name',회원명:'name',회원번호:'code',회원코드:'code',아이디:'code',생년월일:'birth',주민등록번호:'birth',주민번호:'birth',은행명:'bank',은행:'bank',계좌번호:'account',예금주:'holder',이메일:'email',메일주소:'email',우편번호:'zip',주소:'address',기본주소:'address',도로명주소:'address',상세주소:'extra',전화번호:'tel',일반전화:'tel',휴대전화번호:'mobile',휴대폰번호:'mobile',핸드폰번호:'mobile',휴대폰:'mobile',연락처:'mobile',비밀번호:'skip',비밀번호확인:'skip',패스워드:'skip'};
+ const pairs=Object.entries(labels).sort((a,b)=>b[0].length-a[0].length);
+ for(let line of text.normalize('NFKC').split(/\r?\n/)){
+  line=line.replace(/^[\s|:·*•]+|[\s|]+$/g,'').trim();
+  if(!line)continue;
+  line=line.replace(/[|]/g,' ').trim();
+  const compact=line.replace(/\s/g,'');
+  const pair=pairs.find(([k])=>compact.startsWith(k));
+  if(pair){
+   key=pair[1];line=line.replace(new RegExp('^'+pair[0].split('').join('\\s*')+'[\\s:|=-]*'),'');
+  }
+  if(!key||key==='skip'||!line||/^(선택|검색|변경|휴대폰 번호를 입력)/.test(line))continue;
+  if(key!=='birth'&&/\d{6}\s*-\s*[1-8]\d{6}/.test(line))continue;
+  (groups[key]??=[]).push(line);
+ }
+ for(const [k,lines] of Object.entries(groups)){
+  const s=lines[0].replace(/\s+/g,' ').trim(),raw=s.replace(/\s/g,'');
+  if(k==='name'||k==='holder'){if(/^[가-힣]{2,8}$/.test(raw))out[k]=raw;else if(/^[A-Za-z .'-]{2,60}$/.test(s))out[k]=s}
+  if(k==='code'&&/^[a-z0-9_-]{3,40}$/i.test(raw))out.code=raw;
+  if(k==='birth'&&/^\d{6}/.test(raw))out.birth=raw.slice(0,6);
+  if(k==='zip')out.zip=raw.match(/^\d{5}(?!\d)/)?.[0];
+  if(k==='email'){
+   const parts=lines.map(x=>x.replace(/[\s@]/g,'')).filter(x=>x&&!/^선택/.test(x));
+   const mail=lines.join('').replace(/\s/g,'').match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/)?.[0]||parts.slice(0,2).join('@');
+   if(/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(mail))out.email=mail;
+  }
+  if(k==='tel'||k==='mobile'){
+   const num=raw.replace(/[.()-]/g,'');
+   if(/^0\d{8,10}$/.test(num))out[k]=num;
+  }
+  if(k==='bank'||k==='account'){
+   const bank=raw.match(/^[가-힣A-Za-z]{2,18}/)?.[0];
+   if(bank&&/은행|농협|수협|신협|금고|뱅크|우체국|증권|토스|카카오/.test(bank))out.bank=bank;
+   const account=raw.split('/').pop().replace(/^[가-힣A-Za-z/|:]+/,'').replace(/-/g,'');
+   if(/^\d{8,20}$/.test(account))out.account=account;
+  }
+  if(k==='address'||k==='extra'){
+   if(/[가-힣]/.test(s)&&!/[＊*]/.test(s))out[k]=s.slice(0,200);
+   if(k==='address'&&lines[1]&&/[층호동]/.test(lines[1]))out.extra=lines[1].slice(0,200);
+  }
+ }
+ return out;
+}
+function bindProfile(){
+ const form=$('editForm'),status=$('profileProgress'),review=$('profileReview');
+ const input=k=>form.elements.namedItem(k);
+ $('seeAccount').onclick=e=>{e.currentTarget.textContent=input('account').classList.toggle('hideAccount')?'계좌번호 보기':'계좌번호 가리기'};
+ function preview(values){
+  review.replaceChildren();
+  const keys=Object.keys(profileLabels).filter(k=>values[k]&&values[k]!==input(k).value);
+  status.textContent=keys.length?'인식된 변경 사항을 확인하세요. 기존 값 교체는 직접 선택하세요.':'새로 인식된 값이 없습니다. 선명한 사진이나 직접 입력을 이용하세요.';
+  if(!keys.length)return;
+  const mismatch=['name','code'].some(k=>keys.includes(k)&&input(k).value);
+  if(mismatch)status.textContent='이름 또는 회원번호가 다릅니다. 같은 회원의 사진인지 확인하세요.';
+  const picks=keys.map(k=>{
+   const row=document.createElement('label'),check=document.createElement('input');
+   check.type='checkbox';check.checked=!mismatch&&!input(k).value;
+   row.append(check,document.createTextNode(profileLabels[k]+' · '+values[k]+(input(k).value?' (교체)':'')));review.append(row);
+   return [k,check];
+  });
+  const apply=document.createElement('button');apply.type='button';apply.className='btn dark';apply.textContent='선택한 정보 반영';
+  apply.onclick=()=>{
+   let count=0;
+   for(const [k,c] of picks)if(c.checked){input(k).value=values[k];count++}
+   if(!count){status.textContent='반영할 항목을 선택하세요.';return}
+   review.replaceChildren();status.textContent=count+'개 항목 반영 · 확인 후 아래 저장을 누르세요.';
+   input('name').dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  review.append(apply);
+ }
+ $('parseProfile').onclick=()=>{const area=$('profileText');preview(readProfile(area.value));area.value=''};
+ if(!$('profileCam'))return;
+ const buttons=[$('profileCam'),$('profileAlbum'),$('parseProfile')];
+ for(const [button,file] of [[buttons[0],$('pcam')],[buttons[1],$('palbum')]]){
+  button.onclick=()=>file.click();
+  file.onchange=async()=>{
+   const photo=file.files[0];file.value='';if(!photo)return;
+   const url=URL.createObjectURL(photo),canvas=document.createElement('canvas');
+   let worker;
+   try{
+    buttons.forEach(b=>b.disabled=true);review.replaceChildren();status.textContent='사진 인식 준비 중…';
+    const img=new Image();img.src=url;await img.decode();
+    const scale=Math.min(1.25,2600/Math.max(img.width,img.height));
+    canvas.width=img.width*scale;canvas.height=img.height*scale;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.filter='grayscale(1) contrast(1.5)';ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const base=new URL('./ocr/',location.href).href;
+    worker=await Tesseract.createWorker('kor+eng',1,{workerBlobURL:false,workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.wasm.js',langPath:base.slice(0,-1),gzip:false,logger:e=>{if(e.status==='recognizing text')status.textContent='회원정보 인식 중 '+Math.round(e.progress*100)+'%'}});
+    if(!form.isConnected||$('modalBack').hidden)return;
+    await worker.setParameters({tessedit_pageseg_mode:'6'});
+    const primary=await worker.recognize(canvas,{}, {text:true});
+    const simple=readProfile(primary.data.text);
+    if(!form.isConnected||$('modalBack').hidden)return;
+    if(simple.name&&simple.mobile&&simple.email&&simple.address&&simple.account){preview(simple);return}
+    await worker.setParameters({tessedit_pageseg_mode:'11'});
+    const result=await worker.recognize(canvas,{}, {blocks:true,text:true});
+    if(!form.isConnected||$('modalBack').hidden)return;
+    const lines=result.data.blocks.flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>({text:l.text.trim(),x:l.bbox.x0,y:(l.bbox.y0+l.bbox.y1)/2,h:l.bbox.y1-l.bbox.y0})).sort((a,b)=>a.y-b.y);
+    // Map form values to the nearest label in the left column, including split email rows.
+    const labels=lines.filter(l=>l.x<canvas.width*.28&&/^(이름|성명|회원번호|비밀번호|계좌번호|은행명|예금주|주민등록번호|생년월일|이메일|우편번호|주소|상세주소|전화번호|핸드폰번호|휴대폰번호|연락처)$/.test(l.text.replace(/[\s:|]/g,'')));
+    let text=result.data.text;
+    if(labels.length>=2){
+     for(const l of labels)l.values=[];
+     for(const v of lines.filter(l=>l.x>canvas.width*.21&&!labels.includes(l))){
+      const near=labels.reduce((a,b)=>Math.abs(a.y-v.y)<Math.abs(b.y-v.y)?a:b);
+      if(Math.abs(near.y-v.y)<Math.max(near.h*3,canvas.height*.055))near.values.push(v);
+     }
+     text=labels.map(l=>[l,...l.values].map(x=>x.text).join('\n')).join('\n');
+    }
+    const combined=readProfile(text);
+    for(const [k,val] of Object.entries(simple))if(val)combined[k]=val;
+    preview(combined);
+   }catch{status.textContent='인식할 수 없습니다. JPG·PNG 사진이나 글자 붙여넣기를 이용하세요.'}
+   finally{URL.revokeObjectURL(url);canvas.width=0;buttons.forEach(b=>b.disabled=false);if(worker)await worker.terminate()}
+  };
+ }
+}
+
+function editor(id,parent){const old=byId(id),n=old||{name:'',code:'',rank:'MANIA',category:'사업자',date:'',parent:parent??null,color:'normal',note:'',review:false};const no=new Set(old?[old.id,...descend(old.id).map(x=>x.id)]:[]);const possible=data.filter(x=>!no.has(x.id));const ranks=[...payRanks,'탈퇴자','기타'];if(n.rank&&!ranks.includes(n.rank))ranks.unshift(n.rank);const categories=['사업자','복제','기타'];if(n.category&&!categories.includes(n.category))categories.unshift(n.category);const opts=(arr,value)=>arr.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('');
+ const fields='<form id="editForm" data-id="'+esc(id||'')+'" autocomplete="off">'+profileTools()+'<div class="fieldgrid"><label>이름<input name="name" required maxlength="150" value="'+esc(n.name)+'" placeholder="이름 입력"></label><label>회원번호<input name="code" maxlength="40" value="'+esc(n.code)+'" placeholder="VK-"></label><label>직급<select name="rank">'+opts(ranks,n.rank)+'</select></label><label>구분<select name="category">'+opts(categories,n.category)+'</select></label><label>등록일<input name="date" type="date" value="'+esc(n.date)+'"></label><label>카드 색상<select name="color"><option value="normal" '+(n.color==='normal'?'selected':'')+'>일반 (흰색)</option><option value="withdrawn" '+(n.color==='withdrawn'?'selected':'')+'>분홍색</option><option value="gray" '+(n.color==='gray'?'selected':'')+'>회색</option></select></label><label class="wide">상위 인원 (계보 연결)<select name="parent"><option value="">최상위 / 연결 없음</option>'+possible.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===n.parent?'selected':'')+'>'+esc(x.name)+' · '+esc(x.code)+'</option>').join('')+'</select></label>'+profileFields(n)+'<label class="wide">메모<textarea name="note" rows="2" maxlength="1000" placeholder="필요한 정보 기록">'+esc(n.note)+'</textarea></label></div>'+(n.source?'<label class="review-check"><input type="checkbox" name="verified" '+(!n.review?'checked':'')+'> 원본과 인원 정보 및 연결 확인 완료</label>':'')+'</form>';
+ showModal(head(old?'회원정보 수정':'신규 회원정보 등록',old?'변경 후 저장해 주세요. 계보 연결도 수정할 수 있습니다.':'상위 인원을 선택하면 해당 계보에 연결됩니다.')+(n.review?'<div class="notice">원본 이미지를 보고 회원 정보와 상위 연결을 확인해 주세요. 연결은 이미지 배치를 기준으로 옮겼습니다.</div>':'')+'<div class="edit-layout" style="'+(!n.source?'grid-template-columns:1fr':'')+'">'+fields+(n.source?'<aside class="reference"><h4>원본 카드</h4><img src="'+n.source+'" alt="원본 회원 정보"><p>원본과 입력 정보가 다른 경우 왼쪽에서 수정하세요.</p><button class="btn" data-action="zoomCard" data-id="'+esc(n.id)+'">원본 확대</button></aside>':'')+'</div><div class="modal-footer">'+(old?'<button class="btn danger" data-delete="'+esc(id)+'">인원 삭제</button>':'<span></span>')+'<div class="right"><button class="btn" data-action="close">취소</button><button class="btn dark" form="editForm" type="submit">저장</button></div></div>');
+ bindProfile();
+}
+function backup(){showModal(head('보관·복원','전체 백업에는 연락처와 계좌번호가 포함될 수 있습니다. 개인 기기에만 보관하세요.')+'<div class="notice">자동 저장은 현재 기기와 브라우저에만 적용됩니다. 다른 기기에서 사용하거나 브라우저를 초기화하기 전에는 반드시 JSON 파일을 내려받으세요.</div><div class="backup-actions"><button class="btn dark" data-action="export">JSON 백업 다운로드</button><button class="btn" data-action="share">백업 파일 공유</button><button class="btn" data-action="import">JSON 백업 가져오기</button><button class="btn" data-action="print">현재 화면 인쇄 / PDF</button><button class="btn danger" data-action="reset">자료 초기화</button></div><input id="importFile" type="file" accept=".json,application/json" hidden>')}
 function help(){showModal(head('아이패드에서 사용하기','계보도 관리 안내')+'<div class="help-grid"><section><strong>선택 계보</strong><p>이름이나 회원번호를 검색해 회원을 선택하거나 카드 아래 하위 전체 버튼을 누르세요. 선택 계보 탭에는 지정 회원과 모든 하위 회원만 연결된 계보도로 표시됩니다. 화면 맞춤과 기준 인원 확대를 이용하고, 분리 계보 저장으로 별도 파일을 만들 수 있습니다.</p></section><section><strong>인원 수정</strong><p>카드의 이름 영역을 터치한 뒤 이름, 회원번호, 직급, 등록일, 구분을 변경하고 저장하세요.</p></section><section><strong>하위 인원 추가</strong><p>카드 아래 ＋ 하위 추가 버튼을 터치하면 해당 인원이 상위로 자동 선택됩니다.</p></section><section><strong>계보 이동 및 확대</strong><p>전체 계보로 모든 회원을 펼쳐 보세요. 한 손가락으로 끌어 이동하고 두 손가락을 벌리거나 오므려 확대·축소하세요. 화면 맞춤과 100% 버튼으로 다시 정렬하고, 넓게 보기로 계보에 집중하세요. 상위 연결은 인원 수정 창에서 바꿀 수 있습니다.</p></section><section><strong>원본 및 백업</strong><p>원본 탭에서 PDF 전체 배치를 확인할 수 있습니다. 인원별 원본 카드도 함께 보관됩니다. 보관·복원에서 JSON 백업을 정기적으로 저장하세요.</p></section><section><strong>다른 기기로 이동</strong><p>JSON 백업을 저장해 다른 컴퓨터 프로그램 또는 아이패드 앱으로 가져오세요. 기기별 변경 내용은 자동으로 합쳐지지 않습니다.</p></section></div>')}
 function installGuide(){
  const installed=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
@@ -597,12 +754,17 @@ function installGuide(){
 }
 function makeBackup(){return new File([JSON.stringify({format:'viable-organization-v1',date:new Date().toISOString(),data},null,2)],'비아블_계보도_백업_'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'})}
 function download(){const file=makeBackup(),url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);notify('백업 파일을 저장할 수 있습니다.')}
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.levelId){chooseLevels(b.dataset.levelId);return}if(b.dataset.branch){branchDialog(b.dataset.branch);return}if(b.dataset.branchFile){saveBranchFile(b.dataset.branchFile);return}if(b.dataset.selectedTree){showWholeBranch(b.dataset.selectedTree);return}if(b.dataset.edit){editor(b.dataset.edit);return}if(b.dataset.add){editor(null,b.dataset.add);return}if(b.dataset.focus){selectFocus(b.dataset.focus);$('searchResults').hidden=true;$('search').blur();return}if(b.dataset.tab){const next=b.dataset.tab;if(next==='selected'){const n=byId(focus)||rootNodes()[0];if(n)showWholeBranch(n.id);else{tab='selected';scopeAll=false;depth=Infinity;render()}return}if(next==='tree'&&tab!=='tree'){showAll();return}tab=next;render();return}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='openProfiles'){
+  if(!data.length){editor(null,null);return}
+  showModal(head('회원정보','수정할 회원을 선택하거나 새 회원을 등록하세요.')+'<input id="profileSearch" type="search" placeholder="이름 또는 회원번호" class="btn" style="width:100%"><div class="backup-actions" id="profileList"></div><div class="modal-footer"><button class="btn" data-action="close">닫기</button><button class="btn dark" data-action="add">＋ 신규 등록</button></div>');
+  const refresh=()=>{const q=$('profileSearch').value.toLowerCase().trim();$('profileList').innerHTML=data.filter(n=>(n.name+' '+(n.code||'')).toLowerCase().includes(q)).map(n=>'<button class="btn" data-info="'+esc(n.id)+'">'+esc(n.name)+' · '+esc(n.code||'')+'</button>').join('')||'검색 결과 없음'};
+  $('profileSearch').oninput=refresh;refresh();return
+ }if(b.dataset.info){editor(b.dataset.info);return}if(b.dataset.levelId){chooseLevels(b.dataset.levelId);return}if(b.dataset.branch){branchDialog(b.dataset.branch);return}if(b.dataset.branchFile){saveBranchFile(b.dataset.branchFile);return}if(b.dataset.selectedTree){showWholeBranch(b.dataset.selectedTree);return}if(b.dataset.edit){editor(b.dataset.edit);return}if(b.dataset.add){editor(null,b.dataset.add);return}if(b.dataset.focus){selectFocus(b.dataset.focus);$('searchResults').hidden=true;$('search').blur();return}if(b.dataset.tab){const next=b.dataset.tab;if(next==='selected'){const n=byId(focus)||rootNodes()[0];if(n)showWholeBranch(n.id);else{tab='selected';scopeAll=false;depth=Infinity;render()}return}if(next==='tree'&&tab!=='tree'){showAll();return}tab=next;render();return}
  if(b.dataset.delete){const n=byId(b.dataset.delete);if(!n)return;const c=children(n.id);if(c.length){if(!confirm(n.name+' 인원만 삭제하고 직접 연결된 '+c.length+'개 하위 인원을 기존 상위 인원에 연결하시겠습니까?'))return}else if(!confirm(n.name+' 인원을 삭제하시겠습니까?'))return;push();data.forEach(x=>{if(x.parent===n.id)x.parent=n.parent});data=data.filter(x=>x.id!==n.id);if(focus===n.id)focus=n.parent||rootNodes()[0]?.id||null;closeModal(true);commit('인원이 삭제되었습니다.');return}
- switch(b.dataset.action){case'add':editor(null,scopeAll?null:focus);break;case'backup':backup();break;case'help':help();break;case'close':closeModal();break;case'undo':if(history.length){data=history.pop();if(!byId(focus))focus=rootNodes()[0]?.id||null;commit('이전 변경을 되돌렸습니다.')}break;case'all':showAll();break;case'wide':toggleWide();break;case'zoomout':zoomAt(zoom/1.28);break;case'zoomin':zoomAt(zoom*1.28);break;case'fit':fitChart();break;case'home':zoom=1;centerRoot();break;case'sourceout':sourceZoom=Math.max(50,sourceZoom-25);render();break;case'sourcein':sourceZoom=Math.min(350,sourceZoom+25);render();break;case'sourcefit':sourceZoom=100;render();break;case'print':closeModal();$('printBtn').click();break;case'export':download();break;case'share':{const file=makeBackup();if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'비아블 계보도 백업'})}catch(e){if(e.name!=='AbortError')download()}}else download();break}case'import':$('importFile').click();break;case'reset':if(confirm('지금까지의 수정 내용을 초기화하고 저장된 인원을 모두 지울까요? 먼저 백업을 권장합니다.')){push();data=clone(INIT);focus=data[0]?.id||null;closeModal(true);commit('최초 자료로 복원되었습니다.')}break;case'zoomCard':{const n=byId(b.dataset.id);if(n?.source)showModal(head('원본 카드 확대',n.name)+'<img alt="원본 카드" style="display:block;max-width:100%;width:450px;margin:auto" src="'+n.source+'"><div class="modal-footer"><button class="btn" data-edit="'+esc(n.id)+'">편집으로 돌아가기</button></div>');break}}
+ switch(b.dataset.action){case'add':editor(null,scopeAll?null:focus);break;case'backup':backup();break;case'help':help();break;case'close':closeModal();break;case'undo':if(history.length){data=history.pop();if(!byId(focus))focus=rootNodes()[0]?.id||null;commit('이전 변경을 되돌렸습니다.')}break;case'all':showAll();break;case'wide':toggleWide();break;case'zoomout':zoomAt(zoom/1.28);break;case'zoomin':zoomAt(zoom*1.28);break;case'fit':fitChart();break;case'home':zoom=1;centerRoot();break;case'sourceout':sourceZoom=Math.max(50,sourceZoom-25);render();break;case'sourcein':sourceZoom=Math.min(350,sourceZoom+25);render();break;case'sourcefit':sourceZoom=100;render();break;case'print':closeModal();$('printBtn').click();break;case'export':download();break;case'share':{if(data.some(n=>n.profile&&Object.values(n.profile).some(Boolean))&&!confirm('전체 백업에 개인 연락처, 주소 또는 계좌번호가 포함됩니다. 공유하시겠습니까?'))return;const file=makeBackup();if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'비아블 계보도 백업'})}catch(e){if(e.name!=='AbortError')download()}}else download();break}case'import':$('importFile').click();break;case'reset':if(confirm('지금까지의 수정 내용을 초기화하고 저장된 인원을 모두 지울까요? 먼저 백업을 권장합니다.')){push();data=clone(INIT);focus=data[0]?.id||null;closeModal(true);commit('최초 자료로 복원되었습니다.')}break;case'zoomCard':{const n=byId(b.dataset.id);if(n?.source)showModal(head('원본 카드 확대',n.name)+'<img alt="원본 카드" style="display:block;max-width:100%;width:450px;margin:auto" src="'+n.source+'"><div class="modal-footer"><button class="btn" data-edit="'+esc(n.id)+'">편집으로 돌아가기</button></div>');break}}
 });
 $('addBtn').onclick=()=>editor(null,scopeAll?null:focus);$('backupBtn').onclick=backup;
-document.addEventListener('submit',e=>{if(e.target.id!=='editForm')return;e.preventDefault();let f=new FormData(e.target),id=e.target.dataset.id,old=byId(id),name=String(f.get('name')||'').trim(),code=String(f.get('code')||'').trim();if(!name){notify('이름을 입력하세요.');return}if(code&&data.some(n=>n.code===code&&n.id!==id)){if(!confirm('이미 같은 회원번호가 있습니다. 그대로 저장하시겠습니까?'))return}const newNode={...(old||{}),id:old?.id||('n-'+(crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(16).slice(2))),name,code,rank:f.get('rank'),category:f.get('category'),date:f.get('date'),parent:f.get('parent')||null,color:f.get('rank')==='탈퇴자'?'withdrawn':f.get('color'),note:f.get('note'),review:old?.source?!f.has('verified'):false};const next=old?data.map(n=>n.id===id?newNode:n):[...data,newNode];if(!validate(next)){notify('잘못된 계보 연결입니다.');return}push();data=next;focus=tab==='selected'&&byId(focus)?focus:(newNode.parent||newNode.id);scopeAll=false;tab=tab==='selected'?'selected':'tree';depth=tab==='selected'?Infinity:5;zoom=1;highlight=newNode.id;closeModal(true);commit(old?'수정 내용을 저장했습니다.':'신규 인원을 추가했습니다.')});
+document.addEventListener('submit',e=>{if(e.target.id!=='editForm')return;e.preventDefault();let f=new FormData(e.target),id=e.target.dataset.id,old=byId(id),name=String(f.get('name')||'').trim(),code=String(f.get('code')||'').trim();if(!name){notify('이름을 입력하세요.');return}if(code&&data.some(n=>n.code===code&&n.id!==id)){if(!confirm('이미 같은 회원번호가 있습니다. 그대로 저장하시겠습니까?'))return}const newNode={...(old||{}),profile:Object.fromEntries(profileKeys.map(k=>[k,String(f.get(k)||'').trim()])),id:old?.id||('n-'+(crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(16).slice(2))),name,code,rank:f.get('rank'),category:f.get('category'),date:f.get('date'),parent:f.get('parent')||null,color:f.get('rank')==='탈퇴자'?'withdrawn':f.get('color'),note:f.get('note'),review:old?.source?!f.has('verified'):false};const next=old?data.map(n=>n.id===id?newNode:n):[...data,newNode];if(!validate(next)){notify('잘못된 계보 연결입니다.');return}push();data=next;focus=tab==='selected'&&byId(focus)?focus:(newNode.parent||newNode.id);scopeAll=false;tab=tab==='selected'?'selected':'tree';depth=tab==='selected'?Infinity:5;zoom=1;highlight=newNode.id;closeModal(true);commit(old?'수정 내용을 저장했습니다.':'신규 인원을 추가했습니다.')});
 document.addEventListener('change',async e=>{if(e.target.id==='depth'){extraLevels.clear();zoom=1;highlight=null;depth=Number(e.target.value);fitNext=depth===999;render()}if(e.target.id==='filter'){filter=e.target.value;renderList()}if(e.target.id==='importFile'){const file=e.target.files?.[0];if(!file)return;try{const o=JSON.parse(await file.text());if(!validate(o.data))throw Error('invalid');if(!confirm('현재 '+data.length+'개 카드 대신 백업의 '+o.data.length+'개 카드를 불러올까요?'))return;push();data=o.data;focus=rootNodes()[0]?.id||null;tab='tree';closeModal(true);commit('백업을 복원했습니다.')}catch(e){notify('유효한 계보도 백업 파일이 아닙니다.')}}});
 $('search').addEventListener('input',()=>{const q=$('search').value.toLowerCase().replace(/\s/g,'');if(!q){$('searchResults').hidden=true;return}const m=data.filter(n=>(n.name+' '+n.code).toLowerCase().replace(/\s/g,'').includes(q));$('searchResults').innerHTML=m.slice(0,30).map(n=>'<div class="result"><button class="locate" data-selected-tree="'+esc(n.id)+'"><strong>'+esc(n.name)+'</strong> · '+esc(n.rank)+'<small>'+esc(n.code)+' · '+esc(byId(n.parent)?.name||'최상위')+' · 전체 하위 계보 보기</small></button><button class="edit-result" data-edit="'+esc(n.id)+'">수정</button></div>').join('')||'<div class="empty">검색 결과 없음</div>';$('searchResults').hidden=false});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('searchResults').hidden=true});

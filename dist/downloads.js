@@ -43,15 +43,13 @@
     } catch(e) {console.warn(e);notify('파일 생성에 실패했습니다. JSON 백업을 먼저 저장해 주세요.');}
   }
   window.downloadBranchFile=(kind,branchId)=>transfer(kind,false,branchId);
-  function downloadGuide() {
-    showModal(head('계보도 다운로드','현재 '+data.length+'명과 수정 내용을 프로그램에 담아 내려받습니다.')+
-      '<div class="download-grid">'+
-      '<section><strong>휴대폰 · 태블릿 · 컴퓨터</strong><p>같은 주소로 접속해 앱을 설치하세요. 수정한 자료는 아래 JSON 파일로 옮겨 주세요.</p><button class="btn dark" id="deviceGuide">설치 방법 보기</button></section>'+
-      '<section><strong>컴퓨터용 독립 프로그램</strong><p>HTML 파일을 내려받아 Chrome, Edge 또는 Safari에서 여세요. 별도 설치나 인터넷 연결이 필요 없습니다. 아이패드의 파일 앱 미리보기에서는 편집을 지원하지 않을 수 있으므로 위의 앱 파일을 사용하세요.</p><div class="download-actions"><button class="btn" data-file-kind="pc">HTML 다운로드</button></div></section>'+
-      '<section><strong>계보 자료만 전달</strong><p>다른 기기에서는 보관·복원에서 이 JSON 자료를 불러오세요. 다른 기기와 수정 내용은 자동으로 동기화되지 않습니다.</p><div class="download-actions"><button class="btn" data-file-kind="data">JSON 자료 다운로드</button><button class="btn" data-file-kind="data" data-file-share>자료 공유</button></div></section></div>'+
-      '<section><strong>아이패드용 독립 앱</strong><p>Scriptable 앱을 한 번 설치한 뒤 다운로드한 .scriptable 파일을 열면 현재 계보가 나타납니다. 다른 아이패드에는 AirDrop 또는 파일 공유로 전달하세요.</p><div class="download-actions"><button class="btn dark" data-file-kind="ipad">앱 파일 다운로드</button><button class="btn" data-file-kind="ipad" data-file-share>공유하기</button></div></section>'+
-      '<div class="notice">개인정보가 담긴 파일입니다. 필요한 사람과 기기에만 전달하세요. 기존 앱에 자료가 있다면 먼저 백업하고 새 JSON을 가져오세요.</div>'+
-      '<div class="modal-footer"><button class="btn" data-action="close">닫기</button></div>');
+  function downloadGuide(){
+    showModal(head('개인용 다운로드','배포 파일과 설치 링크에는 회원 정보가 없습니다.')+
+      '<div class="download-grid"><section><strong>휴대폰 · 태블릿 · PC</strong><p>먼저 설치하고 홈 화면 아이콘에서 새 계보를 시작하세요. 설치가 끝나면 오프라인에서도 편집할 수 있습니다.</p><button class="btn dark" id="deviceGuide">앱 설치 방법</button></section>'+
+      '<section><strong>컴퓨터용 파일</strong><p>압축을 풀고 Viable.html을 열어 사용하세요. 사진·PDF 인식은 설치형 웹 앱에서 지원합니다.</p><a class="btn dark" id="personalZip" href="./Viable-Personal.zip" download="Viable-Personal.zip">빈 프로그램 받기 (ZIP)</a></section>'+
+      '<section><strong>다른 사람에게 전달</strong><p>같은 기기의 같은 브라우저에서는 저장 자료를 함께 사용합니다. 개인 기기나 별도 브라우저 프로필을 사용하세요.</p><button class="btn" id="shareEmpty">QR · 설치 주소 공유</button></section></div>'+
+      '<div class="modal-footer"><button class="btn" data-action="close">닫기</button><button class="btn" data-action="backup">내 자료 보관·복원</button></div>');
+    document.getElementById('shareEmpty').onclick=()=>document.getElementById('shareQR').click();
   }
   document.getElementById('downloadProgramBtn').addEventListener('click',downloadGuide);
   document.addEventListener('click',event=>{

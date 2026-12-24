@@ -1,10 +1,10 @@
 'use strict';
 const CACHE_PREFIX = 'viable-private-ipad-';
-const CACHE = CACHE_PREFIX + 'v19';
+const CACHE = CACHE_PREFIX + 'v20';
 const scope = new URL(self.registration.scope);
 const url = p => new URL(p, scope).href;
 const shell = url('./');
-const files = ['./install-qr.png','./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./photo.js?v=19','./ocr/tesseract.min.js','./','./ipad.css?v=19','./install.js?v=19','./downloads.js?v=19','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const files = ['./Viable-Personal.zip','./install-qr.png','./docs/pdf.min.mjs','./docs/pdf.worker.min.mjs','./docs/zip.js','./photo.js?v=20','./ocr/tesseract.min.js','./','./ipad.css?v=20','./install.js?v=20','./downloads.js?v=20','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const allowed = new Set(files.map(url));
 
 self.addEventListener('install', event => {
